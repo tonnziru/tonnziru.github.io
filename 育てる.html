@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>そだてる</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Kaisei+Tokumin:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --soil: #6b4c2a;
+  --soil-light: #8b6240;
+  --leaf: #3d7a3a;
+  --leaf-light: #5a9e56;
+  --leaf-pale: #c8e6c4;
+  --sprout: #8bc34a;
+  --sky: #e8f4e8;
+  --water: #4fc3f7;
+  --water-light: #b3e5fc;
+  --sun: #ffd54f;
+  --sun-warm: #ff8f00;
+  --cream: #fafaf5;
+  --text: #2d4a1e;
+  --text-light: #5a7a4a;
+  --text-faint: #96b090;
+  --card-bg: #f0f8ec;
+  --border: #c8dfc0;
+}
+
+body {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  background: var(--sky);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Ground texture */
+body::after {
+  content: '';
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 120px;
+  background: linear-gradient(to top, var(--soil) 40%, var(--soil-light) 70%, transparent);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Cloud bg */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(ellipse 120px 60px at 15% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(ellipse 160px 70px at 75% 12%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(ellipse 90px 45px at 50% 8%, rgba(255,255,255,0.4) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-shell {
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+  padding-bottom: 90px;
+}
+
+/* Header */
+.header {
+  padding: 20px 20px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--leaf);
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo-leaf {
+  display: inline-block;
+  animation: sway 3s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+@keyframes sway {
+  0%,100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+.weather-pill {
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text-light);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* App Views Switcher */
+.app-view {
+  display: none;
+  animation: viewFadeIn 0.35s ease-out forwards;
+}
+.app-view.active {
+  display: block;
+}
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Garden scene */
+.garden-scene {
+  margin: 0 20px 20px;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(8px);
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,0.8);
+  padding: 16px;
+  box-shadow: 0 4px 20px rgba(61,122,58,0.1);
+  position: relative;
+  overflow: hidden;
+}
+.garden-scene-title {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-faint);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.pots-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 8px 0;
+}
+
+/* Pot illustration */
+.pot-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+  padding: 6px;
+  border-radius: 16px;
+}
+.pot-item.selected {
+  background: rgba(255,255,255,0.5);
+  box-shadow: 0 0 0 2px var(--leaf-pale);
+}
+.pot-item:hover { transform: translateY(-4px); }
+.pot-item:active { transform: scale(0.96); }
+.pot-plant {
+  font-size: clamp(28px, 8vw, 36px);
+  display: block;
+  animation: plantBob 4s ease-in-out infinite;
+}
+.pot-item:nth-child(2) .pot-plant { animation-delay: 0.8s; }
+.pot-item:nth-child(3) .pot-plant { animation-delay: 1.6s; }
+@keyframes plantBob {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.pot-body {
+  width: 52px; height: 42px;
+  position: relative;
+}
+.pot-svg { width: 100%; height: 100%; }
+.pot-name { font-size: 10px; color: var(--text-light); font-weight: 700; letter-spacing: 0.5px; }
+.pot-health {
+  display: flex;
+  gap: 2px;
+}
+.health-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+
+/* Water button */
+.water-btn {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--water);
+  border: 3px solid var(--water-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(79,195,247,0.3);
+  transition: 0.2s;
+  animation: waterPulse 3s ease-in-out infinite;
+  z-index: 5;
+}
+@keyframes waterPulse {
+  0%,100% { box-shadow: 0 4px 12px rgba(79,195,247,0.3); }
+  50% { box-shadow: 0 4px 20px rgba(79,195,247,0.6); }
+}
+.water-btn:active { transform: scale(0.9); }
+
+/* Today tasks */
+.tasks-section {
+  margin: 0 20px 16px;
+}
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-light);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+.task-card {
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: 0.2s;
+  cursor: pointer;
+}
+.task-card:hover { transform: translateX(3px); }
+.task-card.done { opacity: 0.55; }
+.task-card.done .task-name { text-decoration: line-through; }
+.task-icon-wrap {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.task-info { flex: 1; }
+.task-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.task-desc { font-size: 11px; color: var(--text-faint); }
+.task-check {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  transition: 0.2s;
+  flex-shrink: 0;
+}
+.task-card.done .task-check {
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: white;
+}
+
+/* Growth timeline */
+.growth-section {
+  margin: 0 20px 16px;
+}
+.growth-card {
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 14px;
+}
+.growth-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.growth-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.growth-days {
+  font-size: 12px;
+  color: var(--leaf);
+  background: var(--leaf-pale);
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.stages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  position: relative;
+}
+.stages::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 20px; right: 20px;
+  height: 3px;
+  background: var(--leaf-pale);
+  z-index: 0;
+}
+.stages::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: var(--progress-line, 50%);
+  height: 3px;
+  background: linear-gradient(90deg, var(--leaf), var(--sprout));
+  z-index: 0;
+  border-radius: 2px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+.stage-circle {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: 0.3s;
+}
+.stage.done .stage-circle {
+  background: var(--leaf-pale);
+  border-color: var(--leaf);
+}
+.stage.current .stage-circle {
+  background: var(--leaf);
+  border-color: var(--leaf-light);
+  box-shadow: 0 0 0 4px var(--leaf-pale);
+  animation: stagePulse 2s ease-in-out infinite;
+}
+@keyframes stagePulse {
+  0%,100% { box-shadow: 0 0 0 4px var(--leaf-pale); }
+  50% { box-shadow: 0 0 0 8px rgba(90,158,86,0.15); }
+}
+.stage-label { font-size: 9px; color: var(--text-faint); letter-spacing: 0.5px; text-align: center; }
+.stage.done .stage-label,
+.stage.current .stage-label { color: var(--text-light); font-weight: 700; }
+
+/* AI diagnosis */
+.diag-card {
+  margin: 0 20px 16px;
+  background: linear-gradient(135deg, #fff9e6, #fff3d0);
+  border-radius: 16px;
+  border: 1px solid #ffe082;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+.diag-card.resolved {
+  opacity: 0.5;
+  background: #f0f0f0;
+  border-color: #ccc;
+  pointer-events: none;
+}
+.diag-icon { font-size: 28px; flex-shrink: 0; }
+.diag-text { flex: 1; }
+.diag-text .diag-title { font-size: 13px; font-weight: 700; color: #7a5c00; margin-bottom: 3px; }
+.diag-text .diag-body { font-size: 12px; color: #a07a30; line-height: 1.5; }
+.diag-card.resolved .diag-title { color: #555; }
+.diag-card.resolved .diag-body { color: #888; }
+.diag-action {
+  background: #ffd54f;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-weight: 700;
+  color: #5a3e00;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(255,213,79,0.4);
+}
+.diag-action:active { transform: scale(0.95); }
+
+/* Album view css */
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 0 20px;
+}
+.album-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 8px;
+  text-align: center;
+}
+.album-img-mock {
+  height: 110px;
+  background: var(--card-bg);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin-bottom: 6px;
+}
+.album-title { font-size: 12px; font-weight: 700; color: var(--text); }
+.album-date { font-size: 10px; color: var(--text-faint); }
+
+/* Shop view css */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 0 20px;
+}
+.shop-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  text-align: center;
+  position: relative;
+}
+.shop-icon { font-size: 32px; margin-bottom: 4px; display: block; }
+.shop-name { font-size: 12px; font-weight: 700; color: var(--text); }
+.shop-price { font-size: 11px; color: #ff8f00; font-weight: 700; margin-top: 2px; }
+
+/* Settings css */
+.settings-list {
+  margin: 0 20px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.settings-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0f8ec;
+}
+.settings-item:last-child { border-bottom: none; }
+.settings-label { font-size: 13px; font-weight: 700; color: var(--text); }
+
+/* Simple switch */
+.tgl-switch {
+  position: relative;
+  width: 44px; height: 24px;
+}
+.tgl-switch input { opacity: 0; width: 0; height: 0; }
+.tgl-slider {
+  position: absolute; inset: 0;
+  background: #ddd; border-radius: 24px;
+  cursor: pointer; transition: 0.2s;
+}
+.tgl-slider::before {
+  content: ''; position: absolute;
+  width: 18px; height: 18px; left: 3px; bottom: 3px;
+  background: white; border-radius: 50%;
+  transition: 0.2s;
+}
+input:checked + .tgl-slider { background: var(--leaf); }
+input:checked + .tgl-slider::before { transform: translateX(20px); }
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 390px;
+  background: rgba(240,248,236,0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 20px;
+  z-index: 100;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.nav-icon { font-size: 22px; transition: transform 0.2s; }
+.nav-item:active .nav-icon { transform: scale(1.15); }
+.nav-label {
+  font-size: 10px;
+  color: var(--text-faint);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+.nav-item.active .nav-label { color: var(--leaf); }
+.nav-item.active .nav-icon { filter: drop-shadow(0 0 4px rgba(61,122,58,0.4)); }
+
+/* Water screen ripple fx */
+.water-flash {
+  position: fixed;
+  inset: 0;
+  background: rgba(79, 195, 247, 0.2);
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+</style>
+</head>
+<body>
+<div class="water-flash" id="water-flash"></div>
+
+<div class="app-shell">
+  <div class="header">
+    <div class="logo">
+      <span class="logo-leaf">🌱</span> そだてる
+    </div>
+    <div class="weather-pill">
+      ☀️ 晴れ　26°C
+    </div>
+  </div>
+
+  <div id="view-home" class="app-view active">
+    <div class="garden-scene">
+      <div class="garden-scene-title">🌿 わたしのにわ</div>
+      <div class="pots-row">
+        <div class="pot-item selected" id="pot-tomato" onclick="selectPlant('トマト')">
+          <span class="pot-plant">🍅</span>
+          <svg class="pot-svg" viewBox="0 0 52 42">
+            <path d="M8 10 Q26 8 44 10 L40 38 Q26 40 12 38 Z" fill="#c47b5a"/>
+            <path d="M6 10 Q26 6 46 10 Q26 14 6 10Z" fill="#b36848"/>
+            <path d="M14 38 Q26 42 38 38 L40 38 Q26 40 12 38Z" fill="#a05838"/>
+          </svg>
+          <div class="pot-name">トマト</div>
+          <div class="pot-health">
+            <div class="health-dot" style="background:#4caf50"></div>
+            <div class="health-dot" style="background:#4caf50"></div>
+            <div class="health-dot" style="background:#4caf50"></div>
+            <div class="health-dot" style="background:#e0e0e0"></div>
+            <div class="health-dot" style="background:#e0e0e0"></div>
+          </div>
+        </div>
+        <div class="pot-item" id="pot-sunflower" onclick="selectPlant('ひまわり')">
+          <span class="pot-plant" style="font-size:42px;">🌻</span>
+          <svg class="pot-svg" viewBox="0 0 52 42">
+            <path d="M8 10 Q26 8 44 10 L40 38 Q26 40 12 38 Z" fill="#5c4a8a"/>
+            <path d="M6 10 Q26 6 46 10 Q26 14 6 10Z" fill="#4a3878"/>
+            <path d="M14 38 Q26 42 38 38 L40 38 Q26 40 12 38Z" fill="#3a2868"/>
+          </svg>
+          <div class="pot-name">ひまわり</div>
+          <div class="pot-health">
+            <div class="health-dot" style="background:#4caf50"></div>
+            <div class="health-dot" style="background:#4caf50"></div>
+            <div class="health-dot" style="background:#4caf50"></div>
+            <div class="health-dot" style="background:#4caf50"></div>
+            <div class="health-dot" style="background:#4caf50"></div>
+          </div>
+        </div>
+        <div class="pot-item" id="pot-basil" onclick="selectPlant('バジル')">
+          <span class="pot-plant">🌿</span>
+          <svg class="pot-svg" viewBox="0 0 52 42">
+            <path d="M8 10 Q26 8 44 10 L40 38 Q26 40 12 38 Z" fill="#4a6741"/>
+            <path d="M6 10 Q26 6 46 10 Q26 14 6 10Z" fill="#3a5731"/>
+            <path d="M14 38 Q26 42 38 38 L40 38 Q26 40 12 38Z" fill="#2a4721"/>
+          </svg>
+          <div class="pot-name">バジル</div>
+          <div class="pot-health">
+            <div class="health-dot" id="bh1" style="background:#4caf50"></div>
+            <div class="health-dot" id="bh2" style="background:#4caf50"></div>
+            <div class="health-dot" id="bh3" style="background:#ff9800"></div>
+            <div class="health-dot" id="bh4" style="background:#e0e0e0"></div>
+            <div class="health-dot" id="bh5" style="background:#e0e0e0"></div>
+          </div>
+        </div>
+      </div>
+      <div class="water-btn" onclick="water()" title="みずやり">💧</div>
+    </div>
+
+    <div class="diag-card" id="ai-diag">
+      <div class="diag-icon" id="diag-icon">⚠️</div>
+      <div class="diag-text">
+        <div class="diag-title" id="diag-title">バジルが水不足かも</div>
+        <div class="diag-body" id="diag-body">葉のふちが少しかわいています。今日、水をあげてみてください。</div>
+      </div>
+      <button class="diag-action" id="diag-btn" onclick="water()">あげる！</button>
+    </div>
+
+    <div class="tasks-section">
+      <div class="section-label">きょうのおせわ</div>
+      <div class="task-card done" onclick="toggleTask(this)">
+        <div class="task-icon-wrap" style="background:#e3f2fd;">💧</div>
+        <div class="task-info">
+          <div class="task-name">トマトに水やり</div>
+          <div class="task-desc">朝8時ごろ・100ml目安</div>
+        </div>
+        <div class="task-check">✓</div>
+      </div>
+      <div class="task-card" onclick="toggleTask(this)">
+        <div class="task-icon-wrap" style="background:#fff9e6;">☀️</div>
+        <div class="task-info">
+          <div class="task-name">ひまわりを日当たりのいい場所へ</div>
+          <div class="task-desc">今日は晴れ！午前中に移動を</div>
+        </div>
+        <div class="task-check"></div>
+      </div>
+      <div class="task-card" id="task-basil" onclick="toggleTask(this)">
+        <div class="task-icon-wrap" style="background:#f3e5f5;">🌿</div>
+        <div class="task-info">
+          <div class="task-name">バジルに水やり（緊急）</div>
+          <div class="task-desc">水不足のサインあり・50ml程度</div>
+        </div>
+        <div class="task-check"></div>
+      </div>
+    </div>
+
+    <div class="growth-section">
+      <div class="section-label">植物の成長</div>
+      <div class="growth-card">
+        <div class="growth-header">
+          <div class="growth-name" id="growth-name">🍅 ミニトマト</div>
+          <div class="growth-days" id="growth-days">🌱 育て中 32日目</div>
+        </div>
+        <div class="stages" id="stages-wrapper" style="--progress-line: 50%;">
+          <div class="stage done" id="stg1">
+            <div class="stage-circle">🌱</div>
+            <div class="stage-label">たね</div>
+          </div>
+          <div class="stage done" id="stg2">
+            <div class="stage-circle">🌿</div>
+            <div class="stage-label">め</div>
+          </div>
+          <div class="stage current" id="stg3">
+            <div class="stage-circle" id="stg3-icon">🌾</div>
+            <div class="stage-label" id="stg3-label">せいちょう</div>
+          </div>
+          <div class="stage" id="stg4">
+            <div class="stage-circle">🌸</div>
+            <div class="stage-label">はな</div>
+          </div>
+          <div class="stage" id="stg5">
+            <div class="stage-circle">🍅</div>
+            <div class="stage-label">しゅうかく</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-growth" class="app-view">
+    <div class="section-label">せいちょうの きろく 📸</div>
+    <div class="album-grid">
+      <div class="album-card">
+        <div class="album-img-mock">🌱</div>
+        <div class="album-title">めがでたよ！</div>
+        <div class="album-date">2026/05/01</div>
+      </div>
+      <div class="album-card">
+        <div class="album-card-inner">
+          <div class="album-img-mock">🌿</div>
+          <div class="album-title">おおきくなった</div>
+          <div class="album-date">2026/05/12</div>
+        </div>
+      </div>
+      <div class="album-card">
+        <div class="album-img-mock">🌸</div>
+        <div class="album-title">つぼみ発見</div>
+        <div class="album-date">3日前</div>
+      </div>
+      <div class="album-card" style="opacity: 0.5; border-style: dashed;">
+        <div class="album-img-mock">📸</div>
+        <div class="album-title">次のしゃしん</div>
+        <div class="album-date">未撮影</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-shop" class="app-view">
+    <div class="section-label">たね・おせわグッズ 🛒</div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <span class="shop-icon">🫑</span>
+        <div class="shop-name">パプリカのたね</div>
+        <div class="shop-price">🪙 150枚</div>
+      </div>
+      <div class="shop-card">
+        <span class="shop-icon">葫芦</span>
+        <div class="shop-name">ひょうたんのたね</div>
+        <div class="shop-price">🪙 200枚</div>
+      </div>
+      <div class="shop-card">
+        <span class="shop-icon">💧</span>
+        <div class="shop-name">金のじょうろ</div>
+        <div class="shop-price">🪙 500枚</div>
+      </div>
+      <div class="shop-card">
+        <span class="shop-icon">🧪</span>
+        <div class="shop-name">ぷくぷくえいようざい</div>
+        <div class="shop-price">🪙 80枚</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-settings" class="app-view">
+    <div class="section-label">アプリのせってい ⚙️</div>
+    <div class="settings-list">
+      <div class="settings-item">
+        <div class="settings-label">みずやりアラート通知</div>
+        <label class="tgl-switch">
+          <input type="checkbox" checked>
+          <span class="tgl-slider"></span>
+        </label>
+      </div>
+      <div class="settings-item">
+        <div class="settings-label">かんたんモード（こども向け）</div>
+        <label class="tgl-switch">
+          <input type="checkbox" checked>
+          <span class="tgl-slider"></span>
+        </label>
+      </div>
+      <div class="settings-item">
+        <div class="settings-label">おんど計デバイスと連動</div>
+        <label class="tgl-switch">
+          <input type="checkbox">
+          <span class="tgl-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="switchTab('home', this)">
+    <span class="nav-icon">🌱</span>
+    <span class="nav-label">ホーム</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('growth', this)">
+    <span class="nav-icon">📷</span>
+    <span class="nav-label">せいちょう</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('shop', this)">
+    <span class="nav-icon">🛒</span>
+    <span class="nav-label">かいもの</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('settings', this)">
+    <span class="nav-icon">⚙️</span>
+    <span class="nav-label">せってい</span>
+  </div>
+</nav>
+
+<script>
+// 植物ごとの成長ステータスデータ
+const plantData = {
+  'トマト': {
+    name: '🍅 ミニトマト',
+    days: '🌱 育て中 32日目',
+    line: '50%',
+    stages: [
+      { class: 'done', emoji: '🌱', label: 'たね' },
+      { class: 'done', emoji: '🌿', label: 'め' },
+      { class: 'current', emoji: '🌾', label: 'せいちょう' },
+      { class: '', emoji: '🌸', label: 'はな' },
+      { class: '', emoji: '🍅', label: 'しゅうかく' }
+    ]
+  },
+  'ひまわり': {
+    name: '🌻 ひまわり',
+    days: '🌱 育て中 45日目',
+    line: '75%',
+    stages: [
+      { class: 'done', emoji: '🌱', label: 'たね' },
+      { class: 'done', emoji: '🌿', label: 'め' },
+      { class: 'done', emoji: '🌾', label: 'せいちょう' },
+      { class: 'current', emoji: '🌻', label: '開花まぢか' },
+      { class: '', emoji: '🌾', label: 'たねの収穫' }
+    ]
+  },
+  'バジル': {
+    name: '🌿 スイートバジル',
+    days: '🌱 育て中 18日目',
+    line: '25%',
+    stages: [
+      { class: 'done', emoji: '🌱', label: 'たね' },
+      { class: 'current', emoji: '🌿', label: 'ふたば' },
+      { class: '', emoji: '🪴', label: 'ほんば' },
+      { class: '', emoji: '✂️', label: 'てきしん' },
+      { class: '', emoji: '🥗', label: 'たくさん収穫' }
+    ]
+  }
+};
+
+// 1. タブメニューの切り替え機能
+function switchTab(viewName, element) {
+  // すべての画面を一度隠す
+  document.querySelectorAll('.app-view').forEach(view => {
+    view.classList.remove('active');
+  });
+  // 選択した画面を表示
+  document.getElementById('view-' + viewName).classList.add('active');
+
+  // ナビゲーションのハイライト変更
+  document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  element.classList.add('active');
+}
+
+// 2. タスクカードの完了/未完了トグル
+function toggleTask(card) {
+  card.classList.toggle('done'); //
+  const check = card.querySelector('.task-check'); //
+  check.textContent = card.classList.contains('done') ? '✓' : ''; //
+}
+
+// 3. 選択した鉢植えに応じて下部タイムラインの内容を書き換える拡張
+function selectPlant(name) {
+  // 鉢植えのアクティブ外見切り替え
+  document.querySelectorAll('.pot-item').forEach(pot => pot.classList.remove('selected'));
+  if(name === 'トマト') document.getElementById('pot-tomato').classList.add('selected');
+  if(name === 'ひまわり') document.getElementById('pot-sunflower').classList.add('selected');
+  if(name === 'バジル') document.getElementById('pot-basil').classList.add('selected');
+
+  const data = plantData[name];
+  if (!data) return;
+
+  // テキストと進捗線の書き換え
+  document.getElementById('growth-name').textContent = data.name;
+  document.getElementById('growth-days').textContent = data.days;
+  document.getElementById('stages-wrapper').style.setProperty('--progress-line', data.line);
+
+  // 5つのステージの見た目と中身の同期
+  for (let i = 1; i <= 5; i++) {
+    const stageEl = document.getElementById('stg' + i);
+    const stageInfo = data.stages[i - 1];
+    
+    stageEl.className = 'stage ' + stageInfo.class;
+    stageEl.querySelector('.stage-circle').textContent = stageInfo.emoji;
+    stageEl.querySelector('.stage-label').textContent = stageInfo.label;
+  }
+}
+
+// 4. 水やりボタン・AIリセット連動ギミック
+function water() {
+  // ボタンの縮小アニメーション
+  const btn = document.querySelector('.water-btn');
+  btn.style.transform = 'scale(0.85)'; //
+  
+  // 水のしずくフラッシュ演出
+  const flash = document.getElementById('water-flash');
+  flash.style.opacity = '1';
+  
+  setTimeout(() => {
+    btn.style.transform = ''; //
+    flash.style.opacity = '0';
+  }, 200); //
+
+  // インタラクティブギミック: 水をあげるとバジルの警告が消えてタスクが完了する
+  const diagCard = document.getElementById('ai-diag');
+  diagCard.classList.add('resolved');
+  document.getElementById('diag-icon').textContent = '✨';
+  document.getElementById('diag-title').textContent = 'お世話が完了しました！';
+  document.getElementById('diag-body').textContent = 'バジルに水が行き届きました。元気に育っています。';
+  document.getElementById('diag-btn').style.display = 'none';
+
+  // バジルのヘルスドット（水分量）を満タンにする
+  document.getElementById('bh3').style.background = '#4caf50';
+  document.getElementById('bh4').style.background = '#4caf50';
+
+  // きょうのおせわのバジルタスクを自動で「完了(✓)」にする
+  const bTask = document.getElementById('task-basil');
+  if(!bTask.classList.contains('done')) {
+    toggleTask(bTask);
+  }
+}
+</script>
+</body>
+</html>
