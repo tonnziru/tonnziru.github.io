@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>そだてる</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=M+PLUS+Rounded+1c:wght@300;400;500;700;800&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ============================
+   RESET & BASE
+============================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --sage:       #5a7a52;
+  --sage-light: #7a9e70;
+  --sage-pale:  #d4e8cc;
+  --sage-ultra: #eef6e8;
+  --soil:       #8b6240;
+  --soil-light: #c4965a;
+  --soil-pale:  #f0e0cc;
+  --cream:      #faf7f2;
+  --cream-dark: #f0ebe0;
+  --stone:      #d8d0c4;
+  --stone-dark: #b0a898;
+  --ink:        #2a2a1e;
+  --ink-mid:    #5a5a48;
+  --ink-faint:  #9a9a88;
+  --sun:        #e8a030;
+  --water:      #5aa8d0;
+  --water-pale: #d0eaf8;
+  --danger:     #c85050;
+  --danger-pale:#fce8e8;
+  --warn:       #d88820;
+  --warn-pale:  #fdf0d8;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-lg: 24px;
+  --shadow-sm: 0 1px 4px rgba(42,42,30,0.08);
+  --shadow-md: 0 4px 16px rgba(42,42,30,0.1);
+  --shadow-lg: 0 8px 32px rgba(42,42,30,0.12);
+}
+
+html, body { height:100%; overflow:hidden; }
+body {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================
+   APP SHELL
+============================ */
+.app {
+  max-width: 390px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ============================
+   PAGES
+============================ */
+.pages { flex:1; overflow:hidden; position:relative; }
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 80px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition: opacity .28s ease, transform .28s ease;
+  scrollbar-width: none;
+}
+.page::-webkit-scrollbar { display:none; }
+.page.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* ============================
+   BOTTOM NAV
+============================ */
+.nav {
+  display: flex;
+  align-items: center;
+  background: rgba(250,247,242,0.96);
+  border-top: 1px solid var(--stone);
+  backdrop-filter: blur(16px);
+  padding: 6px 0 max(12px, env(safe-area-inset-bottom));
+  flex-shrink: 0;
+  z-index: 200;
+}
+.nav-btn {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  cursor:pointer; padding:4px 0; border:none; background:none;
+  color: var(--ink-faint); transition: color .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-btn.active { color: var(--sage); }
+.nav-btn svg { width:22px; height:22px; }
+.nav-btn span {
+  font-size:9px; letter-spacing:.8px; text-transform:uppercase;
+  font-family:'Josefin Sans',sans-serif; font-weight:600;
+}
+
+/* ============================
+   PAGE HEADER PATTERN
+============================ */
+.page-header {
+  padding: 20px 20px 0;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.page-title {
+  font-family:'DM Serif Display', serif;
+  font-size:28px; line-height:1.1; color:var(--ink);
+}
+.page-title em { font-style:italic; color:var(--sage); }
+.page-sub { font-size:11px; color:var(--ink-faint); letter-spacing:1px; margin-top:3px; }
+
+/* ============================
+   SECTION LABEL
+============================ */
+.sec { padding:0 20px; margin-bottom:10px; }
+.sec-label {
+  font-size:10px; font-weight:700; letter-spacing:2.5px;
+  text-transform:uppercase; color:var(--ink-faint);
+  font-family:'Josefin Sans',sans-serif;
+}
+.sec-action {
+  font-size:11px; color:var(--sage); cursor:pointer; font-weight:700;
+}
+
+/* ============================
+   CARDS - base
+============================ */
+.card {
+  background: white; border-radius:var(--r);
+  box-shadow: var(--shadow-sm); border:1px solid var(--cream-dark);
+}
+
+/* ============================
+   ① HOME PAGE
+============================ */
+#page-home .greeting-bar {
+  background: linear-gradient(135deg, var(--sage) 0%, var(--sage-light) 100%);
+  margin:0; padding:28px 20px 24px;
+  position:relative; overflow:hidden;
+}
+#page-home .greeting-bar::before {
+  content:'';
+  position:absolute; inset:0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.greeting-top {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  position:relative; z-index:1;
+}
+.greeting-name {
+  font-family:'DM Serif Display',serif; font-size:26px; color:white; line-height:1.1;
+}
+.greeting-name em { font-style:italic; opacity:.75; font-size:20px; display:block; }
+.greeting-weather {
+  background:rgba(255,255,255,.2); backdrop-filter:blur(8px);
+  border-radius:20px; padding:6px 14px;
+  font-size:12px; color:white; display:flex; align-items:center; gap:6px;
+}
+.greeting-stats {
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:10px; margin-top:20px; position:relative; z-index:1;
+}
+.g-stat {
+  background:rgba(255,255,255,.18); border-radius:12px;
+  padding:10px 10px 8px; text-align:center;
+}
+.g-stat-val { font-size:22px; font-weight:800; color:white; line-height:1; }
+.g-stat-lbl { font-size:9px; color:rgba(255,255,255,.7); letter-spacing:1px; margin-top:3px; }
+
+/* Today tasks */
+.home-tasks { padding:0 16px; margin-bottom:18px; }
+.task-item {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 16px; margin-bottom:6px;
+  background:white; border-radius:var(--r); border:1px solid var(--cream-dark);
+  box-shadow:var(--shadow-sm); cursor:pointer; transition:transform .15s, opacity .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.task-item:active { transform:scale(.98); }
+.task-item.done { opacity:.5; }
+.task-item.done .task-name { text-decoration:line-through; }
+.task-urgency {
+  width:4px; height:38px; border-radius:2px; flex-shrink:0;
+}
+.task-icon { font-size:22px; flex-shrink:0; width:36px; text-align:center; }
+.task-body { flex:1; min-width:0; }
+.task-name { font-size:14px; font-weight:700; color:var(--ink); }
+.task-meta { font-size:11px; color:var(--ink-faint); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.task-check {
+  width:26px; height:26px; border-radius:50%;
+  border:2px solid var(--stone); display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:.2s; background:transparent;
+}
+.task-item.done .task-check { background:var(--sage); border-color:var(--sage); color:white; font-size:13px; }
+
+/* My plants strip */
+.plant-strip { padding:0 0 0 16px; display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; margin-bottom:18px; }
+.plant-strip::-webkit-scrollbar { display:none; }
+.plant-card-sm {
+  flex-shrink:0; width:120px; background:white; border-radius:var(--r);
+  border:1px solid var(--cream-dark); box-shadow:var(--shadow-sm);
+  padding:12px 12px 10px; cursor:pointer; transition:transform .2s;
+  position:relative; overflow:hidden;
+}
+.plant-card-sm:active { transform:scale(.96); }
+.plant-card-sm::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+}
+.plant-card-sm.health-good::before { background:var(--sage); }
+.plant-card-sm.health-warn::before { background:var(--warn); }
+.plant-card-sm.health-bad::before { background:var(--danger); }
+.pc-emoji { font-size:34px; display:block; margin-bottom:6px; }
+.pc-name { font-size:12px; font-weight:700; color:var(--ink); }
+.pc-status { font-size:10px; margin-top:3px; }
+.pc-status.good { color:var(--sage); }
+.pc-status.warn { color:var(--warn); }
+.pc-status.bad { color:var(--danger); }
+.pc-days { font-size:10px; color:var(--ink-faint); margin-top:2px; }
+.pc-add {
+  flex-shrink:0; width:120px; border-radius:var(--r);
+  border:1.5px dashed var(--stone); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:6px;
+  cursor:pointer; padding:20px 0; color:var(--ink-faint); transition:.2s;
+  margin-right:16px;
+}
+.pc-add:hover { border-color:var(--sage); color:var(--sage); }
+.pc-add svg { width:24px; height:24px; }
+.pc-add-lbl { font-size:11px; font-weight:700; }
+
+/* Alert banner */
+.alert-banner {
+  margin:0 16px 14px; padding:12px 14px;
+  border-radius:var(--r); display:flex; align-items:center; gap:10px;
+  background:var(--warn-pale); border:1px solid #f0c870;
+  cursor:pointer;
+}
+.alert-banner.danger { background:var(--danger-pale); border-color:#e8a0a0; }
+.alert-icon { font-size:20px; flex-shrink:0; }
+.alert-body { flex:1; }
+.alert-title { font-size:13px; font-weight:700; color:var(--ink); }
+.alert-desc { font-size:11px; color:var(--ink-mid); margin-top:2px; }
+.alert-action {
+  font-size:11px; font-weight:700; color:var(--sage); flex-shrink:0;
+  border:1.5px solid var(--sage); border-radius:20px; padding:4px 10px;
+}
+
+/* ============================
+   ② GUIDE PAGE (育て方)
+============================ */
+#page-guide .guide-hero {
+  margin:0 16px 20px;
+  background:linear-gradient(135deg,#f0e8d8,#e8d8c0);
+  border-radius:var(--r-lg); padding:20px; position:relative; overflow:hidden;
+}
+.guide-hero-plant { font-size:64px; position:absolute; right:16px; bottom:8px; line-height:1; }
+.guide-hero-label {
+  font-size:10px; letter-spacing:2px; color:var(--soil); font-family:'Josefin Sans',sans-serif;
+  font-weight:600; text-transform:uppercase; margin-bottom:6px;
+}
+.guide-hero-name {
+  font-family:'DM Serif Display',serif; font-size:30px; color:var(--ink);
+}
+.guide-hero-diff {
+  display:inline-flex; align-items:center; gap:6px; margin-top:10px;
+  background:rgba(255,255,255,.6); border-radius:20px; padding:4px 12px;
+  font-size:11px; font-weight:700; color:var(--soil);
+}
+
+/* Plant selector */
+.guide-selector {
+  display:flex; gap:8px; padding:0 16px; overflow-x:auto; scrollbar-width:none; margin-bottom:20px;
+}
+.guide-selector::-webkit-scrollbar { display:none; }
+.gs-item {
+  flex-shrink:0; padding:6px 14px; border-radius:20px; cursor:pointer;
+  border:1.5px solid var(--stone); font-size:12px; font-weight:700; color:var(--ink-faint);
+  background:white; transition:.2s; white-space:nowrap; display:flex; align-items:center; gap:5px;
+}
+.gs-item.active { border-color:var(--sage); color:var(--sage); background:var(--sage-ultra); }
+
+/* Info grid */
+.info-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px; margin-bottom:20px;
+}
+.info-tile {
+  background:white; border-radius:var(--r); border:1px solid var(--cream-dark);
+  box-shadow:var(--shadow-sm); padding:14px;
+}
+.info-tile-icon { font-size:22px; margin-bottom:6px; }
+.info-tile-label { font-size:10px; color:var(--ink-faint); letter-spacing:1px; margin-bottom:4px; font-family:'Josefin Sans',sans-serif; font-weight:600; }
+.info-tile-val { font-size:14px; font-weight:700; color:var(--ink); }
+.info-tile-sub { font-size:11px; color:var(--ink-faint); margin-top:2px; }
+
+/* Step list */
+.step-list { padding:0 16px; }
+.step-item {
+  display:flex; gap:14px; margin-bottom:14px; position:relative;
+}
+.step-item::before {
+  content:''; position:absolute; left:20px; top:42px; bottom:-14px; width:1px;
+  background:var(--stone);
+}
+.step-item:last-child::before { display:none; }
+.step-num {
+  width:40px; height:40px; border-radius:50%; flex-shrink:0;
+  background:var(--sage); color:white; display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:800; box-shadow:0 2px 8px rgba(90,122,82,.3);
+}
+.step-content { flex:1; padding-top:4px; }
+.step-title { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+.step-body { font-size:12px; color:var(--ink-mid); line-height:1.7; }
+.step-tip {
+  margin-top:8px; padding:8px 10px; background:var(--sage-ultra);
+  border-radius:var(--r-sm); border-left:3px solid var(--sage);
+  font-size:11px; color:var(--sage); line-height:1.5;
+}
+
+/* Seasonal calendar */
+.season-cal {
+  margin:0 16px 20px; background:white; border-radius:var(--r);
+  border:1px solid var(--cream-dark); padding:16px;
+}
+.season-title { font-size:13px; font-weight:700; color:var(--ink); margin-bottom:12px; }
+.month-row { display:flex; gap:2px; }
+.month-cell {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+}
+.month-name { font-size:8px; color:var(--ink-faint); font-family:'Josefin Sans',sans-serif; }
+.month-bar { width:100%; height:8px; border-radius:4px; background:var(--stone); }
+.month-bar.sow { background:#8bc34a; }
+.month-bar.grow { background:var(--sage); }
+.month-bar.harvest { background:var(--soil-light); }
+.cal-legend { display:flex; gap:12px; margin-top:10px; }
+.cal-leg-item { display:flex; align-items:center; gap:5px; font-size:10px; color:var(--ink-faint); }
+.cal-leg-dot { width:8px; height:8px; border-radius:2px; }
+
+/* ============================
+   ③ WISHLIST PAGE (保存)
+============================ */
+#page-wish .wish-search {
+  margin:0 16px 16px;
+  display:flex; align-items:center; gap:10px;
+  background:white; border:1px solid var(--stone); border-radius:30px;
+  padding:10px 16px; box-shadow:var(--shadow-sm);
+}
+.wish-search input {
+  flex:1; border:none; outline:none; font-family:inherit; font-size:14px; color:var(--ink);
+  background:transparent;
+}
+.wish-search input::placeholder { color:var(--stone-dark); }
+
+.wish-filters { display:flex; gap:8px; padding:0 16px; overflow-x:auto; scrollbar-width:none; margin-bottom:16px; }
+.wish-filters::-webkit-scrollbar { display:none; }
+.wf-btn {
+  flex-shrink:0; padding:5px 14px; border-radius:20px; cursor:pointer;
+  border:1.5px solid var(--stone); font-size:11px; font-weight:700;
+  color:var(--ink-faint); background:white; transition:.2s;
+}
+.wf-btn.active { border-color:var(--sage); color:white; background:var(--sage); }
+
+.wish-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px; }
+.wish-card {
+  background:white; border-radius:var(--r); border:1px solid var(--cream-dark);
+  box-shadow:var(--shadow-sm); overflow:hidden; cursor:pointer; transition:transform .2s;
+  position:relative;
+}
+.wish-card:active { transform:scale(.97); }
+.wish-card-img {
+  width:100%; height:80px; display:flex; align-items:center; justify-content:center;
+  font-size:44px;
+}
+.wish-card-body { padding:10px 10px 12px; }
+.wish-card-name { font-size:13px; font-weight:700; color:var(--ink); margin-bottom:3px; }
+.wish-card-meta { font-size:10px; color:var(--ink-faint); }
+.wish-card-tags { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+.wish-tag {
+  font-size:9px; padding:2px 7px; border-radius:10px; font-weight:700;
+  letter-spacing:.5px;
+}
+.tag-easy { background:#e8f5e0; color:var(--sage); }
+.tag-water { background:var(--water-pale); color:var(--water); }
+.tag-sun { background:#fff8e1; color:var(--sun); }
+.tag-indoor { background:#ede7f6; color:#7c4dff; }
+.tag-veg { background:var(--soil-pale); color:var(--soil); }
+.wish-saved {
+  position:absolute; top:8px; right:8px; font-size:18px;
+  background:rgba(255,255,255,.9); border-radius:50%; width:28px; height:28px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow-sm);
+}
+.wish-start-btn {
+  display:block; margin:10px 10px 0; padding:7px;
+  background:var(--sage); color:white; border:none; border-radius:var(--r-sm);
+  font-family:inherit; font-size:11px; font-weight:700; cursor:pointer; width:calc(100% - 20px);
+  transition:.2s;
+}
+.wish-start-btn:active { background:var(--sage-light); }
+
+/* ============================
+   ④ RECORD PAGE (記録)
+============================ */
+.rec-plant-tabs {
+  display:flex; gap:8px; padding:0 16px; overflow-x:auto; scrollbar-width:none; margin-bottom:16px;
+}
+.rec-plant-tabs::-webkit-scrollbar { display:none; }
+.rpt {
+  flex-shrink:0; display:flex; align-items:center; gap:6px;
+  padding:6px 14px 6px 8px; border-radius:24px;
+  border:1.5px solid var(--stone); background:white;
+  cursor:pointer; transition:.2s; font-size:12px; font-weight:700; color:var(--ink-faint);
+}
+.rpt.active { border-color:var(--sage); color:var(--sage); background:var(--sage-ultra); }
+.rpt-emoji { font-size:18px; }
+
+/* Growth chart */
+.growth-chart {
+  margin:0 16px 16px; background:white; border-radius:var(--r);
+  border:1px solid var(--cream-dark); padding:16px;
+}
+.gc-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.gc-title { font-size:13px; font-weight:700; color:var(--ink); }
+.gc-period { font-size:10px; color:var(--ink-faint); }
+.gc-bars {
+  display:flex; align-items:flex-end; gap:5px; height:80px;
+  border-bottom:1px solid var(--stone);
+}
+.gc-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.gc-bar {
+  width:100%; background:var(--sage-pale); border-radius:4px 4px 0 0;
+  transition: height .6s ease; position:relative; overflow:hidden;
+}
+.gc-bar::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(255,255,255,.3) 0%, transparent 100%);
+}
+.gc-bar.fill { background:linear-gradient(180deg,var(--sage-light),var(--sage)); }
+.gc-day { font-size:8px; color:var(--ink-faint); }
+
+/* Photo timeline */
+.photo-timeline { padding:0 16px; }
+.pt-entry { display:flex; gap:12px; margin-bottom:16px; position:relative; }
+.pt-entry::before {
+  content:''; position:absolute; left:19px; top:40px; bottom:-16px; width:1px;
+  background:var(--stone);
+}
+.pt-entry:last-child::before { display:none; }
+.pt-dot {
+  width:38px; height:38px; border-radius:50%; background:var(--sage-ultra);
+  border:2px solid var(--sage); display:flex; align-items:center; justify-content:center;
+  font-size:16px; flex-shrink:0;
+}
+.pt-content { flex:1; }
+.pt-date { font-size:10px; color:var(--ink-faint); letter-spacing:1px; margin-bottom:4px; }
+.pt-card {
+  background:white; border-radius:var(--r); border:1px solid var(--cream-dark);
+  box-shadow:var(--shadow-sm); overflow:hidden;
+}
+.pt-photo {
+  width:100%; height:120px; background:linear-gradient(135deg,#e8f5e0,#c8e6c0);
+  display:flex; align-items:center; justify-content:center; font-size:56px;
+  position:relative;
+}
+.pt-photo-badge {
+  position:absolute; bottom:8px; left:8px; background:rgba(0,0,0,.4);
+  color:white; font-size:9px; border-radius:10px; padding:2px 8px;
+  font-family:'Josefin Sans',sans-serif; letter-spacing:1px;
+}
+.pt-note { padding:10px 12px; font-size:12px; color:var(--ink-mid); line-height:1.6; }
+.pt-measurements {
+  padding:0 12px 10px; display:flex; gap:8px;
+}
+.pt-meas {
+  background:var(--sage-ultra); border-radius:8px; padding:4px 8px;
+  font-size:10px; font-weight:700; color:var(--sage);
+}
+
+/* New record button */
+.add-record-btn {
+  margin:0 16px 16px; padding:14px;
+  background:white; border:1.5px dashed var(--stone); border-radius:var(--r);
+  display:flex; align-items:center; gap:12px; cursor:pointer; transition:.2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.add-record-btn:hover { border-color:var(--sage); }
+.add-record-btn svg { color:var(--ink-faint); width:20px; height:20px; }
+.add-record-label { font-size:13px; color:var(--ink-faint); font-weight:700; }
+
+/* ============================
+   ⑤ SETTINGS PAGE
+============================ */
+.settings-profile {
+  margin:0 16px 20px; background:white; border-radius:var(--r);
+  border:1px solid var(--cream-dark); padding:16px;
+  display:flex; align-items:center; gap:14px;
+}
+.profile-avatar {
+  width:56px; height:56px; border-radius:50%;
+  background:linear-gradient(135deg,var(--sage),var(--sage-light));
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+  flex-shrink:0;
+}
+.profile-name { font-size:16px; font-weight:700; color:var(--ink); }
+.profile-meta { font-size:11px; color:var(--ink-faint); margin-top:2px; }
+.profile-edit {
+  margin-left:auto; border:1.5px solid var(--stone); border-radius:20px;
+  padding:5px 12px; font-size:11px; font-weight:700; color:var(--ink-mid);
+  background:none; cursor:pointer; font-family:inherit;
+}
+
+.settings-group { margin:0 16px 16px; background:white; border-radius:var(--r); border:1px solid var(--cream-dark); overflow:hidden; }
+.settings-group-label {
+  padding:10px 14px 6px; font-size:10px; font-weight:700; letter-spacing:2px;
+  color:var(--ink-faint); text-transform:uppercase; font-family:'Josefin Sans',sans-serif;
+  border-bottom:1px solid var(--cream-dark); background:var(--cream);
+}
+.setting-row {
+  display:flex; align-items:center; gap:12px; padding:14px 14px;
+  border-bottom:1px solid var(--cream-dark); cursor:pointer;
+  transition:background .15s;
+}
+.setting-row:last-child { border-bottom:none; }
+.setting-row:active { background:var(--cream); }
+.setting-icon { font-size:20px; width:32px; text-align:center; flex-shrink:0; }
+.setting-text { flex:1; }
+.setting-label { font-size:13px; font-weight:700; color:var(--ink); }
+.setting-sub { font-size:11px; color:var(--ink-faint); margin-top:1px; }
+.setting-val { font-size:12px; color:var(--sage); font-weight:700; }
+.setting-chevron { color:var(--stone); font-size:16px; }
+
+/* Toggle switch */
+.toggle-sw { position:relative; width:44px; height:24px; flex-shrink:0; }
+.toggle-sw input { opacity:0; width:0; height:0; position:absolute; }
+.toggle-track {
+  position:absolute; inset:0; background:var(--stone); border-radius:12px; transition:.25s; cursor:pointer;
+}
+.toggle-sw input:checked + .toggle-track { background:var(--sage); }
+.toggle-track::before {
+  content:''; position:absolute; width:18px; height:18px; top:3px; left:3px;
+  background:white; border-radius:50%; transition:.25s; box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+.toggle-sw input:checked + .toggle-track::before { left:23px; }
+
+.setting-slider { width:100%; accent-color:var(--sage); margin-top:8px; }
+
+/* ============================
+   NOTIFICATION BELL BADGE
+============================ */
+.notif-badge {
+  position:absolute; top:-2px; right:-2px; width:10px; height:10px;
+  background:var(--danger); border-radius:50%; border:2px solid var(--cream);
+}
+
+/* ============================
+   MISC UTILS
+============================ */
+.mt8 { margin-top:8px; }
+.mt16 { margin-top:16px; }
+.mb16 { margin-bottom:16px; }
+.row { display:flex; align-items:center; }
+.row.sb { justify-content:space-between; }
+.pad16 { padding:0 16px; }
+
+/* Page-level scroll helper */
+.spacer { height:16px; }
+
+/* ============================
+   ENTRY ANIMATION
+============================ */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(14px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.page.active > * {
+  animation: fadeUp .35s ease both;
+}
+.page.active > *:nth-child(1) { animation-delay:.03s; }
+.page.active > *:nth-child(2) { animation-delay:.08s; }
+.page.active > *:nth-child(3) { animation-delay:.12s; }
+.page.active > *:nth-child(4) { animation-delay:.16s; }
+.page.active > *:nth-child(5) { animation-delay:.20s; }
+.page.active > *:nth-child(6) { animation-delay:.23s; }
+
+/* ============================
+   WISHLIST DETAIL MODAL
+============================ */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:500;
+  display:none; align-items:flex-end;
+}
+.modal-overlay.open { display:flex; }
+.modal-sheet {
+  width:100%; max-width:390px; margin:0 auto;
+  background:var(--cream); border-radius:24px 24px 0 0;
+  padding:20px 20px 36px; max-height:85dvh; overflow-y:auto;
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp {
+  from { transform:translateY(100%); }
+  to   { transform:translateY(0); }
+}
+.modal-handle {
+  width:36px; height:4px; background:var(--stone); border-radius:2px;
+  margin:0 auto 16px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="pages">
+
+    <!-- ========================
+         ① HOME
+    ========================= -->
+    <div class="page active" id="page-home">
+
+      <!-- Greeting -->
+      <div class="greeting-bar">
+        <div class="greeting-top">
+          <div>
+            <div class="greeting-name"><em>おはようございます</em>そだてる日和</div>
+          </div>
+          <div class="greeting-weather">☀️ 27° 晴れ</div>
+        </div>
+        <div class="greeting-stats">
+          <div class="g-stat">
+            <div class="g-stat-val">3</div>
+            <div class="g-stat-lbl">育中</div>
+          </div>
+          <div class="g-stat">
+            <div class="g-stat-val" style="font-size:16px;">残2件</div>
+            <div class="g-stat-lbl">今日のお世話</div>
+          </div>
+          <div class="g-stat">
+            <div class="g-stat-val">47</div>
+            <div class="g-stat-lbl">連続日数</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div style="height:16px;"></div>
+      <div class="alert-banner">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <div class="alert-title">バジルが水不足のサインを出しています</div>
+          <div class="alert-desc">葉のふちが内側に丸まりはじめています</div>
+        </div>
+        <div class="alert-action">確認する</div>
+      </div>
+
+      <!-- My plants -->
+      <div class="sec row sb mb16">
+        <span class="sec-label">育てているもの</span>
+        <span class="sec-action" onclick="goTo('page-record')">記録を見る →</span>
+      </div>
+      <div class="plant-strip">
+        <div class="plant-card-sm health-good" onclick="goTo('page-record')">
+          <span class="pc-emoji">🍅</span>
+          <div class="pc-name">ミニトマト</div>
+          <div class="pc-status good">● 元気です</div>
+          <div class="pc-days">32日目</div>
+        </div>
+        <div class="plant-card-sm health-bad" onclick="goTo('page-record')">
+          <span class="pc-emoji">🌿</span>
+          <div class="pc-name">バジル</div>
+          <div class="pc-status bad">● 水が必要</div>
+          <div class="pc-days">18日目</div>
+        </div>
+        <div class="plant-card-sm health-good" onclick="goTo('page-record')">
+          <span class="pc-emoji">🌻</span>
+          <div class="pc-name">ひまわり</div>
+          <div class="pc-status good">● 元気です</div>
+          <div class="pc-days">61日目</div>
+        </div>
+        <div class="pc-add" onclick="goTo('page-wish')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <div class="pc-add-lbl">追加する</div>
+        </div>
+      </div>
+
+      <!-- Today tasks -->
+      <div class="sec row sb mb16">
+        <span class="sec-label">今日のお世話</span>
+        <span class="sec-action">すべて見る</span>
+      </div>
+      <div class="home-tasks">
+        <div class="task-item done" onclick="toggleTask(this)">
+          <div class="task-urgency" style="background:var(--sage);"></div>
+          <div class="task-icon">💧</div>
+          <div class="task-body">
+            <div class="task-name">ミニトマトに水やり</div>
+            <div class="task-meta">朝8時ごろ ／ 土が乾いていたら100ml</div>
+          </div>
+          <div class="task-check">✓</div>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-urgency" style="background:var(--danger);"></div>
+          <div class="task-icon">💧</div>
+          <div class="task-body">
+            <div class="task-name">バジルに水やり（緊急）</div>
+            <div class="task-meta">水不足のサインあり ／ たっぷり与えて</div>
+          </div>
+          <div class="task-check"></div>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-urgency" style="background:var(--sun);"></div>
+          <div class="task-icon">☀️</div>
+          <div class="task-body">
+            <div class="task-name">ひまわりを日当たりのいい場所へ</div>
+            <div class="task-meta">今日は晴れ ／ 南向きの窓際がおすすめ</div>
+          </div>
+          <div class="task-check"></div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ========================
+         ② GUIDE (育て方)
+    ========================= -->
+    <div class="page" id="page-guide">
+      <div class="page-header">
+        <div>
+          <div class="page-title">育て方<em>ガイド</em></div>
+          <div class="page-sub">GROWING GUIDE</div>
+        </div>
+      </div>
+
+      <!-- Plant selector -->
+      <div class="guide-selector">
+        <div class="gs-item active" onclick="selectGuide(this,'🍅','ミニトマト','野菜','かんたん')">🍅 ミニトマト</div>
+        <div class="gs-item" onclick="selectGuide(this,'🌿','バジル','ハーブ','かんたん')">🌿 バジル</div>
+        <div class="gs-item" onclick="selectGuide(this,'🌻','ひまわり','花','かんたん')">🌻 ひまわり</div>
+        <div class="gs-item" onclick="selectGuide(this,'🥬','レタス','野菜','初心者向け')">🥬 レタス</div>
+        <div class="gs-item" onclick="selectGuide(this,'🌶️','ピーマン','野菜','ふつう')">🌶️ ピーマン</div>
+      </div>
+
+      <!-- Hero -->
+      <div class="guide-hero" id="guideHero">
+        <div class="guide-hero-label">野菜 ／ 一年草</div>
+        <div class="guide-hero-name" id="guideHeroName">ミニトマト</div>
+        <div class="guide-hero-diff">
+          <span>🌱</span> <span id="guideHeroDiff">かんたん</span>
+        </div>
+        <div class="guide-hero-plant" id="guideHeroPlant">🍅</div>
+      </div>
+
+      <!-- Info grid -->
+      <div class="info-grid">
+        <div class="info-tile">
+          <div class="info-tile-icon">💧</div>
+          <div class="info-tile-label">水やり</div>
+          <div class="info-tile-val">2〜3日に1回</div>
+          <div class="info-tile-sub">土の表面が乾いたら</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-icon">☀️</div>
+          <div class="info-tile-label">日当たり</div>
+          <div class="info-tile-val">日向必須</div>
+          <div class="info-tile-sub">1日6時間以上の直射日光</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-icon">🌡️</div>
+          <div class="info-tile-label">適温</div>
+          <div class="info-tile-val">20〜30°C</div>
+          <div class="info-tile-sub">5°C以下で成長が止まる</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-icon">🪴</div>
+          <div class="info-tile-label">鉢サイズ</div>
+          <div class="info-tile-val">直径30cm以上</div>
+          <div class="info-tile-sub">深さ25cm以上が理想</div>
+        </div>
+      </div>
+
+      <!-- Seasonal calendar -->
+      <div class="season-cal">
+        <div class="season-title">🗓️ 栽培カレンダー</div>
+        <div class="month-row" id="monthRow"></div>
+        <div class="cal-legend">
+          <div class="cal-leg-item"><div class="cal-leg-dot" style="background:#8bc34a;"></div>種まき</div>
+          <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--sage);"></div>生育期</div>
+          <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--soil-light);"></div>収穫</div>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="sec mb16"><span class="sec-label">育て方ステップ</span></div>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">土と鉢を準備する</div>
+            <div class="step-body">水はけのよい培養土を選びます。鉢底には軽石を2〜3cm敷いてから土を入れましょう。直径30cm以上の深めの鉢が理想的です。</div>
+            <div class="step-tip">💡 市販の「トマト専用培養土」を使うと失敗しにくいです</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">苗を植え付ける</div>
+            <div class="step-body">4月下旬〜5月が植え付け適期。根を傷つけないよう丁寧に苗ポットから取り出し、土を崩さずそのまま植えます。植えたらたっぷり水をあげましょう。</div>
+            <div class="step-tip">💡 深めに植えると茎から根が出て安定します</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">支柱を立てて誘引する</div>
+            <div class="step-body">苗が20cmほどになったら支柱（1〜1.5m）を立てます。麻紐で茎を8の字にゆるく縛って固定。強風で倒れるのを防ぎます。</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">わき芽かきと追肥</div>
+            <div class="step-body">葉と茎の間から出る「わき芽」は小さいうちに指でかき取ります。2週間に1回、液体肥料を与えると実がよく育ちます。</div>
+            <div class="step-tip">⚠️ 肥料のやりすぎは葉ばかり茂って実がつきにくくなります</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <div class="step-title">収穫する</div>
+            <div class="step-body">全体が赤くなったら収穫のサイン。ヘタの上でハサミを使って切り取ります。完熟したものから順に収穫しましょう。</div>
+            <div class="step-tip">🍅 収穫後も追肥を続けると長期間実がなります</div>
+          </div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ========================
+         ③ WISHLIST (保存)
+    ========================= -->
+    <div class="page" id="page-wish">
+      <div class="page-header">
+        <div>
+          <div class="page-title">育てたい<em>リスト</em></div>
+          <div class="page-sub">WISHLIST</div>
+        </div>
+      </div>
+
+      <div class="wish-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--stone-dark)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="植物を探す（例：ミント、レモン...）">
+      </div>
+
+      <div class="wish-filters">
+        <div class="wf-btn active">すべて</div>
+        <div class="wf-btn" onclick="filterWish(this)">野菜</div>
+        <div class="wf-btn" onclick="filterWish(this)">ハーブ</div>
+        <div class="wf-btn" onclick="filterWish(this)">花</div>
+        <div class="wf-btn" onclick="filterWish(this)">室内OK</div>
+        <div class="wf-btn" onclick="filterWish(this)">初心者向け</div>
+      </div>
+
+      <div class="wish-grid">
+        <div class="wish-card" onclick="openModal('ミニトマト','🍅','野菜','赤くてかわいいミニトマト。初心者でも育てやすく、鉢でも花壇でも楽しめます。')">
+          <div class="wish-card-img" style="background:linear-gradient(135deg,#fff3f0,#ffe0d8);">🍅</div>
+          <div class="wish-card-body">
+            <div class="wish-card-name">ミニトマト</div>
+            <div class="wish-card-meta">野菜 ／ 一年草</div>
+            <div class="wish-card-tags">
+              <span class="wish-tag tag-easy">初心者向け</span>
+              <span class="wish-tag tag-veg">野菜</span>
+            </div>
+          </div>
+          <div class="wish-saved">❤️</div>
+          <button class="wish-start-btn">今すぐ育てる</button>
+        </div>
+        <div class="wish-card" onclick="openModal('バジル','🌿','ハーブ','料理に使えるハーブの定番。日当たりと水やりに気をつければとても育てやすいです。')">
+          <div class="wish-card-img" style="background:linear-gradient(135deg,#f0fff0,#d8f0d0);">🌿</div>
+          <div class="wish-card-body">
+            <div class="wish-card-name">バジル</div>
+            <div class="wish-card-meta">ハーブ ／ 一年草</div>
+            <div class="wish-card-tags">
+              <span class="wish-tag tag-easy">初心者向け</span>
+              <span class="wish-tag tag-indoor">室内OK</span>
+            </div>
+          </div>
+          <div class="wish-saved">🤍</div>
+          <button class="wish-start-btn">今すぐ育てる</button>
+        </div>
+        <div class="wish-card" onclick="openModal('ラベンダー','💜','花','香りがよく見た目も美しい。乾燥気味に育てるのがコツ。')">
+          <div class="wish-card-img" style="background:linear-gradient(135deg,#f5f0ff,#e8d8ff);">💜</div>
+          <div class="wish-card-body">
+            <div class="wish-card-name">ラベンダー</div>
+            <div class="wish-card-meta">花 ／ 多年草</div>
+            <div class="wish-card-tags">
+              <span class="wish-tag tag-indoor">室内OK</span>
+              <span class="wish-tag tag-sun">日向好き</span>
+            </div>
+          </div>
+          <div class="wish-saved">❤️</div>
+          <button class="wish-start-btn">今すぐ育てる</button>
+        </div>
+        <div class="wish-card" onclick="openModal('レタス','🥬','野菜','成長が早くすぐに収穫できる達成感がある。室内でも育てられます。')">
+          <div class="wish-card-img" style="background:linear-gradient(135deg,#f0fff8,#d0f0e0);">🥬</div>
+          <div class="wish-card-body">
+            <div class="wish-card-name">レタス</div>
+            <div class="wish-card-meta">野菜 ／ 一年草</div>
+            <div class="wish-card-tags">
+              <span class="wish-tag tag-easy">初心者向け</span>
+              <span class="wish-tag tag-water">水好き</span>
+            </div>
+          </div>
+          <div class="wish-saved">🤍</div>
+          <button class="wish-start-btn">今すぐ育てる</button>
+        </div>
+        <div class="wish-card" onclick="openModal('ミント','🌱','ハーブ','繁殖力が強くどんどん増える。鉢植えで管理するのがおすすめです。')">
+          <div class="wish-card-img" style="background:linear-gradient(135deg,#f0fbf8,#c8eee4);">🌱</div>
+          <div class="wish-card-body">
+            <div class="wish-card-name">ミント</div>
+            <div class="wish-card-meta">ハーブ ／ 多年草</div>
+            <div class="wish-card-tags">
+              <span class="wish-tag tag-easy">初心者向け</span>
+              <span class="wish-tag tag-indoor">室内OK</span>
+            </div>
+          </div>
+          <div class="wish-saved">🤍</div>
+          <button class="wish-start-btn">今すぐ育てる</button>
+        </div>
+        <div class="wish-card" onclick="openModal('ひまわり','🌻','花','夏の定番。大きく育てるには大きな鉢と十分な日光が必要です。')">
+          <div class="wish-card-img" style="background:linear-gradient(135deg,#fffbf0,#fff0c0);">🌻</div>
+          <div class="wish-card-body">
+            <div class="wish-card-name">ひまわり</div>
+            <div class="wish-card-meta">花 ／ 一年草</div>
+            <div class="wish-card-tags">
+              <span class="wish-tag tag-easy">初心者向け</span>
+              <span class="wish-tag tag-sun">日向必須</span>
+            </div>
+          </div>
+          <div class="wish-saved">❤️</div>
+          <button class="wish-start-btn">今すぐ育てる</button>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ========================
+         ④ RECORD (記録)
+    ========================= -->
+    <div class="page" id="page-record">
+      <div class="page-header">
+        <div>
+          <div class="page-title">育ての<em>記録</em></div>
+          <div class="page-sub">GROWTH LOG</div>
+        </div>
+      </div>
+
+      <!-- Plant tabs -->
+      <div class="rec-plant-tabs">
+        <div class="rpt active" onclick="selectRec(this)"><span class="rpt-emoji">🍅</span>ミニトマト</div>
+        <div class="rpt" onclick="selectRec(this)"><span class="rpt-emoji">🌿</span>バジル</div>
+        <div class="rpt" onclick="selectRec(this)"><span class="rpt-emoji">🌻</span>ひまわり</div>
+      </div>
+
+      <!-- Growth chart -->
+      <div class="growth-chart">
+        <div class="gc-header">
+          <div class="gc-title">📈 草丈の変化</div>
+          <div class="gc-period">過去7日間</div>
+        </div>
+        <div class="gc-bars" id="gcBars">
+          <!-- Generated by JS -->
+        </div>
+        <div style="display:flex;gap:5px;margin-top:6px;" id="gcDays"></div>
+      </div>
+
+      <!-- Current status -->
+      <div class="sec row sb mb16 mt8">
+        <span class="sec-label">現在の状態</span>
+      </div>
+      <div class="info-grid" style="margin-bottom:16px;">
+        <div class="info-tile">
+          <div class="info-tile-icon">📏</div>
+          <div class="info-tile-label">草丈</div>
+          <div class="info-tile-val">42cm</div>
+          <div class="info-tile-sub">先週比 +8cm</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-icon">🌱</div>
+          <div class="info-tile-label">成長ステージ</div>
+          <div class="info-tile-val">開花期</div>
+          <div class="info-tile-sub">花が咲き始めました</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-icon">💪</div>
+          <div class="info-tile-label">健康スコア</div>
+          <div class="info-tile-val" style="color:var(--sage);">85 / 100</div>
+          <div class="info-tile-sub">とても元気です</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-icon">💧</div>
+          <div class="info-tile-label">前回の水やり</div>
+          <div class="info-tile-val">2日前</div>
+          <div class="info-tile-sub">次回は明日ごろ</div>
+        </div>
+      </div>
+
+      <!-- Add record btn -->
+      <div class="add-record-btn" onclick="addRecord()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <div class="add-record-label">今日の記録を追加する（写真・メモ・草丈）</div>
+      </div>
+
+      <!-- Photo timeline -->
+      <div class="sec mb16"><span class="sec-label">成長の記録</span></div>
+      <div class="photo-timeline">
+        <div class="pt-entry">
+          <div class="pt-dot">🌸</div>
+          <div class="pt-content">
+            <div class="pt-date">2026 / 05 / 18 ─ 32日目</div>
+            <div class="pt-card">
+              <div class="pt-photo">🍅<div class="pt-photo-badge">草丈 42cm</div></div>
+              <div class="pt-measurements">
+                <span class="pt-meas">🌡️ 24°C</span>
+                <span class="pt-meas">💧 水やり済み</span>
+                <span class="pt-meas">☀️ 晴れ</span>
+              </div>
+              <div class="pt-note">花が3つ咲いた！少し黄色くなってきている。追肥が必要かも。実がなるのが楽しみ。</div>
+            </div>
+          </div>
+        </div>
+        <div class="pt-entry">
+          <div class="pt-dot">🌿</div>
+          <div class="pt-content">
+            <div class="pt-date">2026 / 05 / 14 ─ 28日目</div>
+            <div class="pt-card">
+              <div class="pt-photo" style="background:linear-gradient(135deg,#d8f0d0,#c0e8b8);">🌱<div class="pt-photo-badge">草丈 34cm</div></div>
+              <div class="pt-measurements">
+                <span class="pt-meas">🌡️ 22°C</span>
+                <span class="pt-meas">🌱 わき芽かき</span>
+              </div>
+              <div class="pt-note">わき芽を2本かいた。茎が太くなってきて頼もしい感じがする。</div>
+            </div>
+          </div>
+        </div>
+        <div class="pt-entry">
+          <div class="pt-dot">🌱</div>
+          <div class="pt-content">
+            <div class="pt-date">2026 / 04 / 16 ─ 1日目</div>
+            <div class="pt-card">
+              <div class="pt-photo" style="background:linear-gradient(135deg,#e8f5e0,#d0e8c8);">🪴<div class="pt-photo-badge">植え付け</div></div>
+              <div class="pt-note">苗を買ってきて植え付けた！うまく育つかな。毎日見るのが楽しみ。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ========================
+         ⑤ SETTINGS
+    ========================= -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div>
+          <div class="page-title"><em>設定</em></div>
+          <div class="page-sub">SETTINGS</div>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div class="settings-profile">
+        <div class="profile-avatar">🌱</div>
+        <div>
+          <div class="profile-name">はじめてのガーデナー</div>
+          <div class="profile-meta">育て中 3種 ／ 連続 47日 ／ 合計収穫 12回</div>
+        </div>
+        <button class="profile-edit">編集</button>
+      </div>
+
+      <!-- Notification settings -->
+      <div class="sec mb16"><span class="sec-label">通知・リマインダー</span></div>
+      <div class="settings-group">
+        <div class="settings-group-label">通知</div>
+        <div class="setting-row">
+          <div class="setting-icon">💧</div>
+          <div class="setting-text">
+            <div class="setting-label">水やりリマインダー</div>
+            <div class="setting-sub">土の乾き具合にあわせてお知らせ</div>
+          </div>
+          <label class="toggle-sw"><input type="checkbox" checked><div class="toggle-track"></div></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon">⏰</div>
+          <div class="setting-text">
+            <div class="setting-label">通知時間</div>
+            <div class="setting-sub">毎日の確認通知を送る時間</div>
+          </div>
+          <div class="setting-val">8:00 AM</div>
+          <div class="setting-chevron">›</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon">🌱</div>
+          <div class="setting-text">
+            <div class="setting-label">成長の節目をお知らせ</div>
+            <div class="setting-sub">開花・実つきなど大切なタイミングに通知</div>
+          </div>
+          <label class="toggle-sw"><input type="checkbox" checked><div class="toggle-track"></div></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon">⚠️</div>
+          <div class="setting-text">
+            <div class="setting-label">緊急アラート</div>
+            <div class="setting-sub">水不足・病気のサインを即時通知</div>
+          </div>
+          <label class="toggle-sw"><input type="checkbox" checked><div class="toggle-track"></div></label>
+        </div>
+      </div>
+
+      <!-- Garden settings -->
+      <div class="sec mb16"><span class="sec-label">わたしの環境</span></div>
+      <div class="settings-group">
+        <div class="settings-group-label">育てる場所</div>
+        <div class="setting-row">
+          <div class="setting-icon">🏠</div>
+          <div class="setting-text">
+            <div class="setting-label">住んでいる地域</div>
+            <div class="setting-sub">天気・気候にあわせた提案に使います</div>
+          </div>
+          <div class="setting-val">京都市</div>
+          <div class="setting-chevron">›</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon">🪴</div>
+          <div class="setting-text">
+            <div class="setting-label">育てる場所</div>
+            <div class="setting-sub">最適な植物の提案に使います</div>
+          </div>
+          <div class="setting-val">ベランダ・鉢</div>
+          <div class="setting-chevron">›</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon">☀️</div>
+          <div class="setting-text">
+            <div class="setting-label">日当たり</div>
+            <div class="setting-sub">1日の日照時間のめやす</div>
+          </div>
+          <div class="setting-val">4〜6時間</div>
+          <div class="setting-chevron">›</div>
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="settings-group" style="margin-bottom:16px;">
+        <div class="settings-group-label">アプリ設定</div>
+        <div class="setting-row">
+          <div class="setting-icon">🌟</div>
+          <div class="setting-text">
+            <div class="setting-label">経験レベル</div>
+            <div class="setting-sub">表示されるアドバイスの難しさ</div>
+          </div>
+          <div class="setting-val">初心者</div>
+          <div class="setting-chevron">›</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon">🎨</div>
+          <div class="setting-text">
+            <div class="setting-label">テーマカラー</div>
+            <div class="setting-sub">アプリの見た目</div>
+          </div>
+          <div class="setting-val">グリーン</div>
+          <div class="setting-chevron">›</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon">💾</div>
+          <div class="setting-text">
+            <div class="setting-label">データのバックアップ</div>
+            <div class="setting-sub">記録・写真をクラウドに保存</div>
+          </div>
+          <label class="toggle-sw"><input type="checkbox"><div class="toggle-track"></div></label>
+        </div>
+      </div>
+
+      <div class="settings-group" style="margin-bottom:24px;">
+        <div class="setting-row">
+          <div class="setting-icon">📊</div>
+          <div class="setting-text">
+            <div class="setting-label">利用状況と改善へのご協力</div>
+            <div class="setting-sub">匿名のデータ収集（任意）</div>
+          </div>
+          <label class="toggle-sw"><input type="checkbox" checked><div class="toggle-track"></div></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-icon">📋</div>
+          <div class="setting-text">
+            <div class="setting-label">プライバシーポリシー</div>
+          </div>
+          <div class="setting-chevron">›</div>
+        </div>
+        <div class="setting-row" style="cursor:pointer;">
+          <div class="setting-icon">🚪</div>
+          <div class="setting-text">
+            <div class="setting-label" style="color:var(--danger);">データをすべて削除</div>
+          </div>
+          <div class="setting-chevron">›</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- ========================
+       BOTTOM NAV
+  ========================= -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="goTo('page-home')" id="nav-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>ホーム</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('page-guide')" id="nav-guide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+      </svg>
+      <span>育て方</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('page-wish')" id="nav-wish">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+      <span>リスト</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('page-record')" id="nav-record">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <line x1="3" y1="9" x2="21" y2="9"/>
+        <line x1="3" y1="15" x2="21" y2="15"/>
+        <line x1="9" y1="3" x2="9" y2="21"/>
+      </svg>
+      <span>記録</span>
+    </button>
+    <button class="nav-btn" onclick="goTo('page-settings')" id="nav-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>設定</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div style="font-size:56px;text-align:center;margin-bottom:10px;" id="modalEmoji">🍅</div>
+    <div style="font-family:'DM Serif Display',serif;font-size:24px;text-align:center;margin-bottom:4px;" id="modalName">ミニトマト</div>
+    <div style="font-size:11px;color:var(--ink-faint);text-align:center;margin-bottom:16px;" id="modalType">野菜</div>
+    <div style="font-size:14px;color:var(--ink-mid);line-height:1.8;margin-bottom:20px;" id="modalDesc">説明</div>
+    <button onclick="closeModal();goTo('page-guide')" style="width:100%;padding:14px;background:var(--sage);color:white;border:none;border-radius:var(--r);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px;">育て方を見る</button>
+    <button onclick="closeModal()" style="width:100%;padding:12px;background:var(--cream-dark);color:var(--ink);border:none;border-radius:var(--r);font-family:inherit;font-size:14px;cursor:pointer;">とじる</button>
+  </div>
+</div>
+
+<script>
+// ── Navigation ──────────────────────────────────────
+const pages = ['page-home','page-guide','page-wish','page-record','page-settings'];
+const navIds = ['nav-home','nav-guide','nav-wish','nav-record','nav-settings'];
+
+function goTo(id) {
+  pages.forEach((p,i) => {
+    const page = document.getElementById(p);
+    const nav  = document.getElementById(navIds[i]);
+    if (p === id) {
+      page.classList.add('active');
+      nav.classList.add('active');
+    } else {
+      page.classList.remove('active');
+      nav.classList.remove('active');
+    }
+  });
+}
+
+// ── Tasks ────────────────────────────────────────────
+function toggleTask(el) {
+  el.classList.toggle('done');
+  el.querySelector('.task-check').textContent = el.classList.contains('done') ? '✓' : '';
+}
+
+// ── Guide plant selector ─────────────────────────────
+function selectGuide(el, emoji, name, type, diff) {
+  document.querySelectorAll('.gs-item').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('guideHeroName').textContent  = name;
+  document.getElementById('guideHeroPlant').textContent = emoji;
+  document.getElementById('guideHeroDiff').textContent  = diff;
+}
+
+// ── Calendar ─────────────────────────────────────────
+const months = ['1','2','3','4','5','6','7','8','9','10','11','12'];
+const tomatoData = [
+  {type:''},{type:''},{type:''},{type:'sow'},{type:'sow'},
+  {type:'grow'},{type:'grow'},{type:'harvest'},{type:'harvest'},{type:'harvest'},{type:''},{type:''}
+];
+function buildCal() {
+  const row = document.getElementById('monthRow');
+  months.forEach((m,i) => {
+    const cell = document.createElement('div');
+    cell.className = 'month-cell';
+    const name = document.createElement('div');
+    name.className = 'month-name'; name.textContent = m;
+    const bar = document.createElement('div');
+    bar.className = 'month-bar ' + (tomatoData[i]?.type || '');
+    cell.append(name, bar);
+    row.appendChild(cell);
+  });
+}
+buildCal();
+
+// ── Growth chart ─────────────────────────────────────
+const growthData = [12,18,24,28,34,38,42];
+const dayLabels  = ['12','13','14','15','16','17','18'];
+function buildChart() {
+  const barsEl = document.getElementById('gcBars');
+  const daysEl = document.getElementById('gcDays');
+  const max = Math.max(...growthData);
+  barsEl.innerHTML = ''; daysEl.innerHTML = '';
+  growthData.forEach((v,i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'gc-bar-wrap';
+    const bar = document.createElement('div');
+    bar.className = 'gc-bar' + (i === growthData.length-1 ? ' fill' : '');
+    bar.style.height = '0';
+    bar.style.transition = `height .6s ease ${i*0.08}s`;
+    wrap.appendChild(bar);
+    barsEl.appendChild(wrap);
+
+    const day = document.createElement('div');
+    day.className = 'gc-day'; day.style.flex='1'; day.style.textAlign='center';
+    day.style.fontSize='8px'; day.style.color='var(--ink-faint)';
+    day.textContent = '5/' + dayLabels[i];
+    daysEl.appendChild(day);
+
+    setTimeout(() => { bar.style.height = (v/max*70) + 'px'; }, 200);
+  });
+}
+buildChart();
+
+// ── Record tab ────────────────────────────────────────
+function selectRec(el) {
+  document.querySelectorAll('.rpt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Wish filters ──────────────────────────────────────
+function filterWish(el) {
+  document.querySelectorAll('.wf-btn').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Wishlist modal ────────────────────────────────────
+function openModal(name, emoji, type, desc) {
+  document.getElementById('modalName').textContent  = name;
+  document.getElementById('modalEmoji').textContent = emoji;
+  document.getElementById('modalType').textContent  = type;
+  document.getElementById('modalDesc').textContent  = desc;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+// ── Add record ────────────────────────────────────────
+function addRecord() {
+  const btn = document.querySelector('.add-record-btn');
+  btn.style.borderColor = 'var(--sage)';
+  btn.querySelector('.add-record-label').textContent = '記録機能は実装予定です 📷';
+  setTimeout(() => {
+    btn.style.borderColor = '';
+    btn.querySelector('.add-record-label').textContent = '今日の記録を追加する（写真・メモ・草丈）';
+  }, 2000);
+}
+</script>
+</body>
+</html>
