@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Grow Link</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================
+   RESET & TOKENS
+===================== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --g1:#1c3d14;  /* deep forest */
+  --g2:#2e5e22;  /* sage dark */
+  --g3:#4a8038;  /* sage */
+  --g4:#6fa858;  /* leaf */
+  --g5:#a8d48a;  /* pale leaf */
+  --g6:#d8eecc;  /* mist */
+  --g7:#f0f8e8;  /* ultra pale */
+  --cream:#faf7f0;
+  --cream2:#f2ece0;
+  --soil:#7a5230;
+  --soil2:#c49060;
+  --soil3:#e8d0b0;
+  --sun:#e8a820;
+  --water:#4898c8;
+  --danger:#c84040;
+  --warn:#d88820;
+  --ink:#1a1a10;
+  --ink2:#484838;
+  --ink3:#888870;
+  --border:rgba(42,70,20,.12);
+  --card:rgba(255,255,255,.72);
+  --r:16px;
+  --r2:24px;
+  --sh:0 2px 16px rgba(28,61,20,.08);
+  --sh2:0 8px 40px rgba(28,61,20,.14);
+}
+
+html,body{height:100%;overflow:hidden;background:#1c3d14;}
+
+/* =====================
+   APP SHELL
+===================== */
+.app{
+  max-width:400px;height:100dvh;margin:0 auto;
+  display:flex;flex-direction:column;
+  background:var(--cream);
+  position:relative;overflow:hidden;
+  font-family:'Zen Kaku Gothic New',sans-serif;
+}
+
+/* =====================
+   PAGES
+===================== */
+.pages{flex:1;position:relative;overflow:hidden;}
+.page{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  padding-bottom:88px;scrollbar-width:none;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease;
+  transform:translateY(10px);
+}
+.page::-webkit-scrollbar{display:none;}
+.page.active{opacity:1;pointer-events:auto;transform:translateY(0);}
+
+/* =====================
+   BOTTOM NAV
+===================== */
+.nav{
+  display:flex;align-items:center;
+  background:rgba(250,247,240,.97);
+  border-top:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  padding:6px 0 max(14px,env(safe-area-inset-bottom));
+  flex-shrink:0;position:relative;z-index:200;
+}
+.nb{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;padding:5px 0;border:none;background:none;
+  color:var(--ink3);transition:.2s;-webkit-tap-highlight-color:transparent;
+}
+.nb.active{color:var(--g3);}
+.nb svg{width:22px;height:22px;}
+.nb span{font-size:9px;letter-spacing:.8px;text-transform:uppercase;
+  font-family:'Josefin Sans',sans-serif;font-weight:600;}
+.nb.active .nb-dot{
+  width:4px;height:4px;border-radius:50%;background:var(--g3);
+  margin-top:1px;
+}
+
+/* =====================
+   SHARED COMPONENTS
+===================== */
+.page-top{
+  padding:20px 20px 0;margin-bottom:18px;
+  display:flex;justify-content:space-between;align-items:flex-end;
+}
+.pt-left{}
+.pt-title{
+  font-family:'Playfair Display',serif;font-size:28px;line-height:1.05;
+  color:var(--ink);letter-spacing:-.3px;
+}
+.pt-title em{font-style:italic;color:var(--g3);}
+.pt-sub{font-size:10px;color:var(--ink3);letter-spacing:2px;margin-top:3px;
+  font-family:'Josefin Sans',sans-serif;font-weight:400;}
+.sec-lbl{
+  font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--ink3);font-family:'Josefin Sans',sans-serif;
+}
+.sec-action{font-size:11px;color:var(--g3);font-weight:700;cursor:pointer;}
+.sec-row{display:flex;justify-content:space-between;align-items:center;
+  padding:0 20px;margin-bottom:10px;}
+.card{background:var(--card);border-radius:var(--r);
+  border:1px solid var(--border);box-shadow:var(--sh);
+  backdrop-filter:blur(8px);}
+.pad{padding:0 20px;}
+
+/* =====================
+   HOME PAGE
+===================== */
+/* Hero banner */
+.home-hero{
+  background:linear-gradient(160deg,var(--g1) 0%,var(--g2) 45%,var(--g3) 100%);
+  padding:28px 20px 24px;position:relative;overflow:hidden;
+}
+.home-hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 200px 200px at 85% -10%,rgba(168,212,138,.25) 0%,transparent 70%),
+    radial-gradient(ellipse 160px 120px at 10% 110%,rgba(255,255,255,.06) 0%,transparent 70%);
+}
+/* Decorative leaf shapes */
+.hero-leaf{
+  position:absolute;opacity:.08;font-size:120px;line-height:1;
+  pointer-events:none;user-select:none;
+}
+.hl1{bottom:-20px;right:-10px;transform:rotate(-20deg);}
+.hl2{top:-10px;left:-10px;transform:rotate(15deg);font-size:80px;}
+.hero-inner{position:relative;z-index:1;}
+.hero-greeting{
+  font-size:11px;letter-spacing:2.5px;color:rgba(255,255,255,.55);
+  text-transform:uppercase;font-family:'Josefin Sans',sans-serif;
+  margin-bottom:5px;
+}
+.hero-name{
+  font-family:'Playfair Display',serif;font-size:28px;
+  color:white;line-height:1.1;margin-bottom:14px;
+}
+.hero-name em{font-style:italic;color:var(--g5);}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.h-stat{
+  background:rgba(255,255,255,.13);backdrop-filter:blur(8px);
+  border-radius:12px;padding:10px 8px;text-align:center;
+  border:1px solid rgba(255,255,255,.1);
+}
+.h-stat-v{font-size:20px;font-weight:800;color:white;line-height:1;}
+.h-stat-l{font-size:9px;color:rgba(255,255,255,.6);letter-spacing:.8px;margin-top:3px;
+  font-family:'Josefin Sans',sans-serif;}
+
+/* Alert */
+.alert{
+  margin:14px 16px 0;padding:12px 14px;border-radius:var(--r);
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+  transition:.15s;
+}
+.alert.warn{background:#fffbee;border:1px solid #f0d060;}
+.alert.danger{background:#fff2f2;border:1px solid #f0a0a0;}
+.alert-icon{font-size:18px;flex-shrink:0;}
+.alert-body{flex:1;}
+.alert-title{font-size:12px;font-weight:700;color:var(--ink);}
+.alert-desc{font-size:10px;color:var(--ink3);margin-top:1px;}
+.alert-btn{
+  font-size:10px;font-weight:700;color:var(--g3);
+  border:1.5px solid var(--g3);border-radius:20px;padding:3px 9px;
+  flex-shrink:0;white-space:nowrap;
+}
+
+/* My plants */
+.plant-scroll{
+  display:flex;gap:10px;padding:0 0 4px 20px;overflow-x:auto;
+  scrollbar-width:none;margin-bottom:2px;
+}
+.plant-scroll::-webkit-scrollbar{display:none;}
+.p-card{
+  flex-shrink:0;width:116px;background:white;border-radius:var(--r);
+  border:1px solid var(--border);box-shadow:var(--sh);
+  padding:12px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;
+}
+.p-card:active{transform:scale(.96);}
+.p-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;
+}
+.p-good::after{background:var(--g3);}
+.p-warn::after{background:var(--warn);}
+.p-bad::after{background:var(--danger);}
+.p-emoji{font-size:32px;display:block;margin-bottom:6px;}
+.p-name{font-size:12px;font-weight:700;color:var(--ink);}
+.p-status{font-size:10px;margin-top:2px;}
+.p-status.good{color:var(--g3);}
+.p-status.warn{color:var(--warn);}
+.p-status.bad{color:var(--danger);}
+.p-days{font-size:10px;color:var(--ink3);margin-top:2px;}
+.p-add{
+  flex-shrink:0;width:116px;border-radius:var(--r);
+  border:1.5px dashed rgba(42,70,20,.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;cursor:pointer;color:var(--ink3);transition:.2s;
+  margin-right:20px;min-height:110px;
+}
+.p-add:hover{border-color:var(--g3);color:var(--g3);}
+.p-add svg{width:22px;height:22px;}
+.p-add span{font-size:11px;font-weight:700;}
+
+/* Today tasks */
+.task-list{padding:0 16px;}
+.task{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;margin-bottom:6px;
+  background:white;border-radius:var(--r);
+  border:1px solid var(--border);box-shadow:var(--sh);
+  cursor:pointer;transition:.15s;
+}
+.task:active{transform:scale(.98);}
+.task.done{opacity:.45;}
+.task.done .task-name{text-decoration:line-through;}
+.task-bar{width:4px;height:36px;border-radius:2px;flex-shrink:0;}
+.task-ico{font-size:20px;flex-shrink:0;width:32px;text-align:center;}
+.task-info{flex:1;min-width:0;}
+.task-name{font-size:13px;font-weight:700;color:var(--ink);}
+.task-meta{font-size:10px;color:var(--ink3);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.task-chk{
+  width:24px;height:24px;border-radius:50%;border:2px solid #ddd;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;flex-shrink:0;transition:.2s;
+}
+.task.done .task-chk{background:var(--g3);border-color:var(--g3);color:white;}
+
+/* =====================
+   COMMUNITY PAGE
+===================== */
+/* Tabs */
+.com-tabs{
+  display:flex;gap:0;margin:0 16px 14px;
+  background:var(--cream2);border-radius:20px;padding:3px;
+}
+.com-tab{
+  flex:1;padding:7px 0;text-align:center;border-radius:16px;
+  font-size:11px;font-weight:700;color:var(--ink3);cursor:pointer;transition:.2s;
+}
+.com-tab.active{background:white;color:var(--g2);box-shadow:var(--sh);}
+
+/* Post cards */
+.post{
+  background:white;border-radius:var(--r);border:1px solid var(--border);
+  box-shadow:var(--sh);margin:0 16px 10px;overflow:hidden;cursor:pointer;
+  transition:.2s;
+}
+.post:active{transform:scale(.99);}
+.post-header{padding:12px 14px 0;display:flex;align-items:center;gap:10px;}
+.post-avatar{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.post-meta{flex:1;}
+.post-author{font-size:12px;font-weight:700;color:var(--ink);}
+.post-role{
+  display:inline-block;font-size:9px;padding:1px 6px;border-radius:10px;
+  margin-left:5px;font-weight:600;
+}
+.role-pro{background:#e8f5e0;color:var(--g2);}
+.role-mid{background:#eeedfe;color:#534AB7;}
+.role-new{background:#f0f8e8;color:var(--g3);}
+.post-time{font-size:10px;color:var(--ink3);}
+.post-body{padding:8px 14px;}
+.post-text{font-size:13px;color:var(--ink2);line-height:1.7;}
+.post-img{
+  margin:8px 14px;border-radius:10px;overflow:hidden;
+  height:110px;display:flex;align-items:center;justify-content:center;
+  font-size:52px;
+}
+.post-tags{padding:0 14px;display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;}
+.post-tag{
+  font-size:10px;padding:2px 8px;border-radius:20px;
+  background:var(--g7);color:var(--g2);border:1px solid var(--g6);
+}
+.post-footer{
+  padding:8px 14px 12px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;
+}
+.post-action{
+  display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ink3);
+  cursor:pointer;transition:.15s;
+}
+.post-action:hover{color:var(--g3);}
+.post-action svg{width:14px;height:14px;}
+.post-replies{
+  margin-top:0;border-top:1px solid var(--border);
+  background:var(--g7);
+}
+.reply{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;gap:8px;}
+.reply:last-child{border-bottom:none;}
+.reply-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--g6);display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;
+}
+.reply-body{}
+.reply-author{font-size:11px;font-weight:700;color:var(--ink);}
+.reply-text{font-size:11px;color:var(--ink2);line-height:1.6;margin-top:1px;}
+.ai-reply{background:#f0f8e8;border-left:3px solid var(--g3);}
+.ai-badge{
+  font-size:9px;background:var(--g3);color:white;padding:1px 6px;
+  border-radius:10px;margin-left:5px;letter-spacing:.5px;
+}
+
+/* FAB */
+.fab{
+  position:absolute;bottom:96px;right:20px;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--g2),var(--g4));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(46,94,34,.35);cursor:pointer;
+  transition:.2s;z-index:100;
+}
+.fab:active{transform:scale(.92);}
+.fab svg{width:22px;height:22px;color:white;}
+
+/* =====================
+   MAP PAGE
+===================== */
+.map-container{
+  margin:0 16px 14px;border-radius:var(--r2);overflow:hidden;
+  box-shadow:var(--sh2);position:relative;height:220px;
+  background:linear-gradient(135deg,#c8d8b0 0%,#b0c890 30%,#98b870 60%,#d4e8b8 100%);
+}
+/* Pseudo-map grid */
+.map-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);
+  background-size:30px 30px;
+}
+/* Roads */
+.map-road{position:absolute;background:rgba(255,255,255,.5);}
+.road-h{height:4px;left:0;right:0;}
+.road-v{width:4px;top:0;bottom:0;}
+/* Map pins */
+.map-pin{
+  position:absolute;transform:translate(-50%,-100%);
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;transition:.15s;
+}
+.map-pin:active{transform:translate(-50%,-100%) scale(.9);}
+.pin-circle{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;box-shadow:0 3px 10px rgba(0,0,0,.2);
+  border:2px solid white;
+}
+.pin-tail{width:2px;height:8px;}
+.pin-field .pin-circle{background:#4a8038;}
+.pin-event .pin-circle{background:#e8a820;}
+.pin-shop .pin-circle{background:#c84040;}
+.pin-field .pin-tail{background:#4a8038;}
+.pin-event .pin-tail{background:#e8a820;}
+.pin-shop .pin-tail{background:#c84040;}
+.map-legend{
+  position:absolute;bottom:10px;left:10px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;
+}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--ink2);}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.map-loc{
+  position:absolute;top:10px;right:10px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-radius:20px;padding:5px 10px;
+  font-size:10px;color:var(--ink2);
+  display:flex;align-items:center;gap:4px;
+}
+
+/* Map list items */
+.map-item{
+  background:white;border-radius:var(--r);border:1px solid var(--border);
+  box-shadow:var(--sh);padding:12px 14px;margin:0 16px 8px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s;
+}
+.map-item:active{transform:translateX(4px);}
+.map-item-icon{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.mi-field{background:#e8f5e0;}
+.mi-event{background:#fff8e0;}
+.mi-shop{background:#ffeee0;}
+.map-item-body{flex:1;}
+.map-item-name{font-size:13px;font-weight:700;color:var(--ink);}
+.map-item-meta{font-size:10px;color:var(--ink3);margin-top:2px;}
+.map-item-dist{font-size:11px;color:var(--g3);font-weight:700;}
+
+/* =====================
+   RECORD PAGE
+===================== */
+/* Plant tabs */
+.rec-tabs{
+  display:flex;gap:8px;padding:0 16px;overflow-x:auto;
+  scrollbar-width:none;margin-bottom:14px;
+}
+.rec-tabs::-webkit-scrollbar{display:none;}
+.rec-tab{
+  flex-shrink:0;display:flex;align-items:center;gap:6px;
+  padding:6px 14px 6px 8px;border-radius:24px;
+  border:1.5px solid var(--border);background:white;
+  cursor:pointer;transition:.2s;font-size:12px;font-weight:700;color:var(--ink3);
+}
+.rec-tab.active{border-color:var(--g3);color:var(--g3);background:var(--g7);}
+.rec-tab-emoji{font-size:17px;}
+
+/* Stats row */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 16px;margin-bottom:14px;}
+.stat-tile{
+  background:white;border-radius:var(--r);border:1px solid var(--border);
+  box-shadow:var(--sh);padding:12px 14px;
+}
+.st-icon{font-size:20px;margin-bottom:4px;}
+.st-lbl{font-size:9px;color:var(--ink3);letter-spacing:1.5px;margin-bottom:2px;
+  font-family:'Josefin Sans',sans-serif;font-weight:600;}
+.st-val{font-size:15px;font-weight:700;color:var(--ink);}
+.st-sub{font-size:10px;color:var(--ink3);margin-top:2px;}
+
+/* Chart */
+.chart-card{
+  background:white;border-radius:var(--r);border:1px solid var(--border);
+  box-shadow:var(--sh);padding:14px 16px;margin:0 16px 14px;
+}
+.chart-header{display:flex;justify-content:space-between;margin-bottom:12px;}
+.chart-title{font-size:12px;font-weight:700;color:var(--ink);}
+.chart-period{font-size:10px;color:var(--ink3);}
+.bars{display:flex;align-items:flex-end;gap:5px;height:72px;border-bottom:1px solid var(--border);}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height .7s cubic-bezier(.34,1.3,.64,1);}
+.bar.fill{background:linear-gradient(180deg,var(--g4),var(--g2));}
+.bar.past{background:var(--g6);}
+.bar-lbl{font-size:8px;color:var(--ink3);}
+
+/* Timeline */
+.timeline{padding:0 16px;}
+.tl-item{display:flex;gap:12px;margin-bottom:14px;position:relative;}
+.tl-item::before{
+  content:'';position:absolute;left:18px;top:38px;bottom:-14px;
+  width:1px;background:var(--border);
+}
+.tl-item:last-child::before{display:none;}
+.tl-dot{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--g7);border:2px solid var(--g4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;
+}
+.tl-body{flex:1;}
+.tl-date{font-size:9px;color:var(--ink3);letter-spacing:1.5px;margin-bottom:4px;
+  font-family:'Josefin Sans',sans-serif;}
+.tl-card{
+  background:white;border-radius:var(--r);border:1px solid var(--border);
+  box-shadow:var(--sh);overflow:hidden;
+}
+.tl-photo{
+  width:100%;height:100px;display:flex;align-items:center;justify-content:center;
+  font-size:48px;position:relative;
+}
+.tl-photo-badge{
+  position:absolute;bottom:7px;left:7px;
+  background:rgba(0,0,0,.45);color:white;
+  font-size:9px;border-radius:10px;padding:2px 8px;letter-spacing:1px;
+}
+.tl-badges{padding:8px 10px;display:flex;gap:5px;}
+.tl-badge{font-size:9px;padding:2px 8px;border-radius:10px;
+  background:var(--g7);color:var(--g2);font-weight:600;}
+.tl-note{padding:0 10px 10px;font-size:11px;color:var(--ink2);line-height:1.65;}
+
+/* =====================
+   BADGES PAGE
+===================== */
+.badges-hero{
+  margin:0 16px 16px;
+  background:linear-gradient(135deg,var(--g1),var(--g2));
+  border-radius:var(--r2);padding:20px;position:relative;overflow:hidden;
+}
+.badges-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 80% 0%,rgba(168,212,138,.2) 0%,transparent 60%);
+}
+.bh-inner{position:relative;z-index:1;}
+.bh-label{font-size:10px;letter-spacing:2.5px;color:rgba(255,255,255,.5);
+  font-family:'Josefin Sans',sans-serif;margin-bottom:4px;}
+.bh-level{font-family:'Playfair Display',serif;font-size:26px;color:white;}
+.bh-level em{font-style:italic;color:var(--g5);}
+.bh-xp-bar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin:10px 0 4px;overflow:hidden;}
+.bh-xp-fill{height:100%;background:linear-gradient(90deg,var(--g5),var(--sun));border-radius:3px;
+  width:62%;transition:width 1s ease;}
+.bh-xp-label{font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.5px;}
+
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px;margin-bottom:14px;}
+.badge-item{
+  background:white;border-radius:var(--r);border:1px solid var(--border);
+  box-shadow:var(--sh);padding:14px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:.2s;
+}
+.badge-item:active{transform:scale(.95);}
+.badge-item.locked{opacity:.35;filter:grayscale(1);}
+.badge-emoji{font-size:28px;}
+.badge-name{font-size:10px;font-weight:700;color:var(--ink);text-align:center;line-height:1.3;}
+.badge-item.earned::after{
+  content:'✓';
+  position:relative;
+  font-size:10px;color:var(--g3);font-weight:700;
+}
+
+/* =====================
+   SETTINGS PAGE
+===================== */
+.settings-profile{
+  margin:0 16px 16px;background:white;border-radius:var(--r);
+  border:1px solid var(--border);padding:16px;
+  display:flex;align-items:center;gap:14px;
+}
+.sp-avatar{
+  width:54px;height:54px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--g2),var(--g4));
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.sp-name{font-size:15px;font-weight:700;color:var(--ink);}
+.sp-meta{font-size:10px;color:var(--ink3);margin-top:2px;}
+.sp-edit{
+  margin-left:auto;border:1.5px solid var(--border);border-radius:20px;
+  padding:5px 12px;font-size:10px;font-weight:700;color:var(--ink2);
+  background:none;cursor:pointer;font-family:inherit;
+}
+.settings-group{margin:0 16px 12px;background:white;border-radius:var(--r);
+  border:1px solid var(--border);overflow:hidden;}
+.sg-label{
+  padding:9px 14px 7px;font-size:9px;font-weight:600;letter-spacing:2.5px;
+  color:var(--ink3);text-transform:uppercase;font-family:'Josefin Sans',sans-serif;
+  border-bottom:1px solid var(--border);background:var(--cream);
+}
+.setting-row{
+  display:flex;align-items:center;gap:11px;padding:13px 14px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:.1s;
+}
+.setting-row:last-child{border-bottom:none;}
+.setting-row:active{background:var(--cream);}
+.sr-icon{font-size:18px;width:28px;text-align:center;flex-shrink:0;}
+.sr-text{flex:1;}
+.sr-label{font-size:12px;font-weight:700;color:var(--ink);}
+.sr-sub{font-size:10px;color:var(--ink3);margin-top:1px;}
+.sr-val{font-size:11px;color:var(--g3);font-weight:700;}
+.sr-chev{font-size:14px;color:var(--border);}
+/* Toggle */
+.tog{position:relative;width:42px;height:22px;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;position:absolute;}
+.tog-track{
+  position:absolute;inset:0;background:#ddd;border-radius:11px;
+  cursor:pointer;transition:.25s;
+}
+.tog input:checked+.tog-track{background:var(--g3);}
+.tog-track::before{
+  content:'';position:absolute;width:16px;height:16px;top:3px;left:3px;
+  background:white;border-radius:50%;transition:.25s;
+  box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+.tog input:checked+.tog-track::before{left:23px;}
+
+/* =====================
+   ANIMATIONS
+===================== */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.page.active>*{animation:fadeUp .35s ease both;}
+.page.active>*:nth-child(1){animation-delay:.03s;}
+.page.active>*:nth-child(2){animation-delay:.07s;}
+.page.active>*:nth-child(3){animation-delay:.11s;}
+.page.active>*:nth-child(4){animation-delay:.15s;}
+.page.active>*:nth-child(5){animation-delay:.18s;}
+.page.active>*:nth-child(6){animation-delay:.21s;}
+.page.active>*:nth-child(7){animation-delay:.24s;}
+
+/* Spacer */
+.sp{height:16px;}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="pages">
+
+<!-- ===========================
+     HOME
+=========================== -->
+<div class="page active" id="pg-home">
+  <div class="home-hero">
+    <div class="hero-leaf hl1">🌿</div>
+    <div class="hero-leaf hl2">🍃</div>
+    <div class="hero-inner">
+      <div class="hero-greeting">Good Morning — 今日も育てよう</div>
+      <div class="hero-name">おかえり、<em>農業マスター</em></div>
+      <div class="hero-stats">
+        <div class="h-stat">
+          <div class="h-stat-v">3</div>
+          <div class="h-stat-l">育て中</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-v">2件</div>
+          <div class="h-stat-l">今日のお世話</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-v">47日</div>
+          <div class="h-stat-l">連続記録</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert warn">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-body">
+      <div class="alert-title">バジルが水不足のサインを出しています</div>
+      <div class="alert-desc">葉のふちが丸まりはじめています</div>
+    </div>
+    <div class="alert-btn">確認</div>
+  </div>
+
+  <div class="sp"></div>
+  <div class="sec-row">
+    <span class="sec-lbl">育てているもの</span>
+    <span class="sec-action" onclick="goTo('pg-record')">記録を見る →</span>
+  </div>
+  <div class="plant-scroll">
+    <div class="p-card p-good" onclick="goTo('pg-record')">
+      <span class="p-emoji">🍅</span>
+      <div class="p-name">ミニトマト</div>
+      <div class="p-status good">● 元気です</div>
+      <div class="p-days">32日目</div>
+    </div>
+    <div class="p-card p-bad" onclick="goTo('pg-record')">
+      <span class="p-emoji">🌿</span>
+      <div class="p-name">バジル</div>
+      <div class="p-status bad">● 水が必要</div>
+      <div class="p-days">18日目</div>
+    </div>
+    <div class="p-card p-good" onclick="goTo('pg-record')">
+      <span class="p-emoji">🌻</span>
+      <div class="p-name">ひまわり</div>
+      <div class="p-status good">● 元気です</div>
+      <div class="p-days">61日目</div>
+    </div>
+    <div class="p-add">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>追加</span>
+    </div>
+  </div>
+
+  <div class="sp"></div>
+  <div class="sec-row">
+    <span class="sec-lbl">今日のお世話</span>
+    <span class="sec-action">すべて</span>
+  </div>
+  <div class="task-list">
+    <div class="task done" onclick="toggleTask(this)">
+      <div class="task-bar" style="background:var(--g3);"></div>
+      <div class="task-ico">💧</div>
+      <div class="task-info">
+        <div class="task-name">ミニトマトに水やり</div>
+        <div class="task-meta">土が乾いていたら100ml ／ 朝8時ごろ</div>
+      </div>
+      <div class="task-chk">✓</div>
+    </div>
+    <div class="task" onclick="toggleTask(this)">
+      <div class="task-bar" style="background:var(--danger);"></div>
+      <div class="task-ico">💧</div>
+      <div class="task-info">
+        <div class="task-name">バジルに水やり（緊急）</div>
+        <div class="task-meta">水不足のサインあり ／ たっぷり与えて</div>
+      </div>
+      <div class="task-chk"></div>
+    </div>
+    <div class="task" onclick="toggleTask(this)">
+      <div class="task-bar" style="background:var(--sun);"></div>
+      <div class="task-ico">☀️</div>
+      <div class="task-info">
+        <div class="task-name">ひまわりを南向き窓へ移動</div>
+        <div class="task-meta">今日は快晴 ／ 午前中がベスト</div>
+      </div>
+      <div class="task-chk"></div>
+    </div>
+    <div class="task" onclick="toggleTask(this)">
+      <div class="task-bar" style="background:var(--g4);"></div>
+      <div class="task-ico">📅</div>
+      <div class="task-info">
+        <div class="task-name">明日：苗交換会（京都市中央）</div>
+        <div class="task-meta">10:00〜 参加予定あり ／ タップで確認</div>
+      </div>
+      <div class="task-chk"></div>
+    </div>
+  </div>
+  <div class="sp"></div>
+</div>
+
+<!-- ===========================
+     COMMUNITY
+=========================== -->
+<div class="page" id="pg-community">
+  <div class="page-top">
+    <div class="pt-left">
+      <div class="pt-title">コミュ<em>ニティ</em></div>
+      <div class="pt-sub">COMMUNITY</div>
+    </div>
+  </div>
+
+  <div class="com-tabs">
+    <div class="com-tab active" onclick="comTab(this)">みんなの投稿</div>
+    <div class="com-tab" onclick="comTab(this)">助けて！相談</div>
+    <div class="com-tab" onclick="comTab(this)">収穫報告</div>
+  </div>
+
+  <!-- Post 1 - Q&A -->
+  <div class="post">
+    <div class="post-header">
+      <div class="post-avatar" style="background:#e8f5e0;">🌱</div>
+      <div class="post-meta">
+        <div class="post-author">はなちゃん農園
+          <span class="post-role role-new">🌱 初心者</span>
+        </div>
+        <div class="post-time">30分前</div>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="post-text">トマトの葉っぱが茶色くなってきました😢 原因がわかる方いますか？毎日水はあげています。</div>
+    </div>
+    <div class="post-img" style="background:linear-gradient(135deg,#f0e8d0,#e0d0b0);">🍂</div>
+    <div class="post-tags">
+      <span class="post-tag">🍅 トマト</span>
+      <span class="post-tag">🔍 相談</span>
+      <span class="post-tag">🍂 葉の異常</span>
+    </div>
+    <div class="post-footer">
+      <div class="post-action">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        返信 3
+      </div>
+      <div class="post-action">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l8.84 8.84 8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        🎉 12
+      </div>
+    </div>
+    <div class="post-replies">
+      <div class="reply ai-reply">
+        <div class="reply-avatar" style="background:var(--g6);">🤖</div>
+        <div class="reply-body">
+          <div class="reply-author">AI診断 <span class="ai-badge">AI</span></div>
+          <div class="reply-text">水のやりすぎか葉焼けの可能性があります。土の状態と日当たりを確認してみてください。</div>
+        </div>
+      </div>
+      <div class="reply">
+        <div class="reply-avatar" style="background:#e8f5e0;">👨‍🌾</div>
+        <div class="reply-body">
+          <div class="reply-author">田中ファーム <span class="post-role role-pro">👨‍🌾 地域農家</span></div>
+          <div class="reply-text">水のやりすぎだと思います。根腐れしているかも。2〜3日水をやめて様子を見てみてください。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post 2 - Harvest -->
+  <div class="post">
+    <div class="post-header">
+      <div class="post-avatar" style="background:#fff8e0;">🌻</div>
+      <div class="post-meta">
+        <div class="post-author">まるやまベランダ農園
+          <span class="post-role role-mid">🪴 菜園マスター</span>
+        </div>
+        <div class="post-time">2時間前</div>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="post-text">初めてミニトマトが赤くなりました！！🍅✨ 種から育てて2ヶ月、感動しています。みなさんありがとうございました！</div>
+    </div>
+    <div class="post-img" style="background:linear-gradient(135deg,#ffe0d0,#ffb8a0);">🍅</div>
+    <div class="post-tags">
+      <span class="post-tag">🍅 トマト</span>
+      <span class="post-tag">🎉 初収穫</span>
+    </div>
+    <div class="post-footer">
+      <div class="post-action">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        返信 8
+      </div>
+      <div class="post-action" onclick="this.textContent='🎉 おめでとう ×48'">
+        🎉 おめでとう ×47
+      </div>
+    </div>
+  </div>
+
+  <div class="sp"></div>
+  <div class="fab" onclick="newPost()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </div>
+</div>
+
+<!-- ===========================
+     MAP
+=========================== -->
+<div class="page" id="pg-map">
+  <div class="page-top">
+    <div class="pt-left">
+      <div class="pt-title">地域<em>マップ</em></div>
+      <div class="pt-sub">LOCAL MAP</div>
+    </div>
+  </div>
+
+  <div class="map-container">
+    <div class="map-grid"></div>
+    <div class="map-road road-h" style="top:40%;"></div>
+    <div class="map-road road-h" style="top:72%;"></div>
+    <div class="map-road road-v" style="left:30%;"></div>
+    <div class="map-road road-v" style="left:65%;"></div>
+
+    <div class="map-pin pin-field" style="left:22%;top:35%;">
+      <div class="pin-circle">🚜</div>
+      <div class="pin-tail"></div>
+    </div>
+    <div class="map-pin pin-field" style="left:55%;top:50%;">
+      <div class="pin-circle">🌾</div>
+      <div class="pin-tail"></div>
+    </div>
+    <div class="map-pin pin-event" style="left:40%;top:25%;">
+      <div class="pin-circle">📅</div>
+      <div class="pin-tail"></div>
+    </div>
+    <div class="map-pin pin-event" style="left:75%;top:38%;">
+      <div class="pin-circle">🌿</div>
+      <div class="pin-tail"></div>
+    </div>
+    <div class="map-pin pin-shop" style="left:60%;top:68%;">
+      <div class="pin-circle">🏪</div>
+      <div class="pin-tail"></div>
+    </div>
+
+    <div class="map-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#4a8038;"></div>空き畑</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e8a820;"></div>イベント</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c84040;"></div>園芸店</div>
+    </div>
+    <div class="map-loc">📍 京都市伏見区</div>
+  </div>
+
+  <div class="sec-row">
+    <span class="sec-lbl">近くの空き畑</span>
+    <span class="sec-action">すべて見る</span>
+  </div>
+  <div class="map-item">
+    <div class="map-item-icon mi-field">🚜</div>
+    <div class="map-item-body">
+      <div class="map-item-name">田中農園 — 一区画貸し出し中</div>
+      <div class="map-item-meta">約20㎡ ／ 日当たり良好 ／ 水道あり</div>
+    </div>
+    <div class="map-item-dist">0.8km</div>
+  </div>
+  <div class="map-item">
+    <div class="map-item-icon mi-field">🌾</div>
+    <div class="map-item-body">
+      <div class="map-item-name">市民農園 ふしみ</div>
+      <div class="map-item-meta">残り3区画 ／ 年¥8,000〜</div>
+    </div>
+    <div class="map-item-dist">1.4km</div>
+  </div>
+
+  <div class="sec-row" style="margin-top:8px;">
+    <span class="sec-lbl">近くのイベント</span>
+    <span class="sec-action">すべて見る</span>
+  </div>
+  <div class="map-item">
+    <div class="map-item-icon mi-event">📅</div>
+    <div class="map-item-body">
+      <div class="map-item-name">苗交換会 — 京都市中央公園</div>
+      <div class="map-item-meta">明日 10:00〜13:00 ／ 参加無料</div>
+    </div>
+    <div class="map-item-dist">1.2km</div>
+  </div>
+  <div class="map-item">
+    <div class="map-item-icon mi-shop">🏪</div>
+    <div class="map-item-body">
+      <div class="map-item-name">緑の里 園芸店</div>
+      <div class="map-item-meta">今日 10:00〜18:00 ／ 苗・土・肥料</div>
+    </div>
+    <div class="map-item-dist">0.5km</div>
+  </div>
+  <div class="sp"></div>
+</div>
+
+<!-- ===========================
+     RECORD
+=========================== -->
+<div class="page" id="pg-record">
+  <div class="page-top">
+    <div class="pt-left">
+      <div class="pt-title">育ての<em>記録</em></div>
+      <div class="pt-sub">GROWTH LOG</div>
+    </div>
+  </div>
+
+  <div class="rec-tabs">
+    <div class="rec-tab active" onclick="recTab(this)"><span class="rec-tab-emoji">🍅</span>ミニトマト</div>
+    <div class="rec-tab" onclick="recTab(this)"><span class="rec-tab-emoji">🌿</span>バジル</div>
+    <div class="rec-tab" onclick="recTab(this)"><span class="rec-tab-emoji">🌻</span>ひまわり</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-tile">
+      <div class="st-icon">📏</div>
+      <div class="st-lbl">草丈</div>
+      <div class="st-val">42 cm</div>
+      <div class="st-sub">先週比 +8cm</div>
+    </div>
+    <div class="stat-tile">
+      <div class="st-icon">💚</div>
+      <div class="st-lbl">健康スコア</div>
+      <div class="st-val" style="color:var(--g3);">85/100</div>
+      <div class="st-sub">とても元気</div>
+    </div>
+    <div class="stat-tile">
+      <div class="st-icon">💧</div>
+      <div class="st-lbl">前回水やり</div>
+      <div class="st-val">2日前</div>
+      <div class="st-sub">次回は明日</div>
+    </div>
+    <div class="stat-tile">
+      <div class="st-icon">💰</div>
+      <div class="st-lbl">節約額（累計）</div>
+      <div class="st-val" style="color:var(--soil);">¥3,280</div>
+      <div class="st-sub">今年の合計</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-header">
+      <div class="chart-title">📈 草丈の変化（過去7日）</div>
+      <div class="chart-period">5/12 〜 5/18</div>
+    </div>
+    <div class="bars" id="chartBars"></div>
+    <div style="display:flex;gap:5px;margin-top:6px;" id="chartDays"></div>
+  </div>
+
+  <div class="sec-row">
+    <span class="sec-lbl">成長の記録</span>
+  </div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot">🌸</div>
+      <div class="tl-body">
+        <div class="tl-date">2026 / 05 / 18 — 32日目</div>
+        <div class="tl-card">
+          <div class="tl-photo" style="background:linear-gradient(135deg,#e8f5e0,#c8e0b8);">
+            🍅<div class="tl-photo-badge">草丈 42cm</div>
+          </div>
+          <div class="tl-badges">
+            <span class="tl-badge">💧 水やり済み</span>
+            <span class="tl-badge">☀️ 快晴</span>
+            <span class="tl-badge">🌡️ 24°C</span>
+          </div>
+          <div class="tl-note">花が3つ咲いた！少し葉が黄色い。追肥が必要かも。コミュニティで相談してみよう。</div>
+        </div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🌿</div>
+      <div class="tl-body">
+        <div class="tl-date">2026 / 05 / 14 — 28日目</div>
+        <div class="tl-card">
+          <div class="tl-photo" style="background:linear-gradient(135deg,#d8f0d0,#b8e0b0);">
+            🌱<div class="tl-photo-badge">草丈 34cm</div>
+          </div>
+          <div class="tl-note">わき芽を2本かいた。茎が太くなってきた。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sp"></div>
+</div>
+
+<!-- ===========================
+     BADGES
+=========================== -->
+<div class="page" id="pg-badges">
+  <div class="page-top">
+    <div class="pt-left">
+      <div class="pt-title">バッジ &amp; <em>称号</em></div>
+      <div class="pt-sub">ACHIEVEMENTS</div>
+    </div>
+  </div>
+
+  <div class="badges-hero">
+    <div class="bh-inner">
+      <div class="bh-label">Current Level</div>
+      <div class="bh-level">🪴 <em>家庭菜園マスター</em></div>
+      <div class="bh-xp-bar"><div class="bh-xp-fill"></div></div>
+      <div class="bh-xp-label">620 / 1000 XP — 次のレベルまで 380 XP</div>
+    </div>
+  </div>
+
+  <div class="sec-row">
+    <span class="sec-lbl">獲得したバッジ</span>
+  </div>
+  <div class="badge-grid">
+    <div class="badge-item earned">
+      <div class="badge-emoji">🌱</div>
+      <div class="badge-name">はじめての発芽</div>
+    </div>
+    <div class="badge-item earned">
+      <div class="badge-emoji">🍅</div>
+      <div class="badge-name">初収穫</div>
+    </div>
+    <div class="badge-item earned">
+      <div class="badge-emoji">💧</div>
+      <div class="badge-name">水やり7日連続</div>
+    </div>
+    <div class="badge-item earned">
+      <div class="badge-emoji">🤝</div>
+      <div class="badge-name">はじめての回答</div>
+    </div>
+    <div class="badge-item earned">
+      <div class="badge-emoji">📅</div>
+      <div class="badge-name">イベント参加</div>
+    </div>
+    <div class="badge-item locked">
+      <div class="badge-emoji">🐛</div>
+      <div class="badge-name">虫博士</div>
+    </div>
+    <div class="badge-item locked">
+      <div class="badge-emoji">👨‍🌾</div>
+      <div class="badge-name">地域サポーター</div>
+    </div>
+    <div class="badge-item locked">
+      <div class="badge-emoji">🎓</div>
+      <div class="badge-name">栽培サポーター</div>
+    </div>
+    <div class="badge-item locked">
+      <div class="badge-emoji">🚜</div>
+      <div class="badge-name">畑マッチング</div>
+    </div>
+  </div>
+  <div class="sp"></div>
+</div>
+
+<!-- ===========================
+     SETTINGS
+=========================== -->
+<div class="page" id="pg-settings">
+  <div class="page-top">
+    <div class="pt-left">
+      <div class="pt-title"><em>設定</em></div>
+      <div class="pt-sub">SETTINGS</div>
+    </div>
+  </div>
+
+  <div class="settings-profile">
+    <div class="sp-avatar">🌱</div>
+    <div>
+      <div class="sp-name">はじめてのガーデナー</div>
+      <div class="sp-meta">育て中 3種 ／ 連続 47日 ／ 合計収穫 12回</div>
+    </div>
+    <button class="sp-edit">編集</button>
+  </div>
+
+  <div class="settings-group">
+    <div class="sg-label">通知</div>
+    <div class="setting-row">
+      <div class="sr-icon">💧</div>
+      <div class="sr-text">
+        <div class="sr-label">水やりリマインダー</div>
+        <div class="sr-sub">土の状態にあわせて通知</div>
+      </div>
+      <label class="tog"><input type="checkbox" checked><div class="tog-track"></div></label>
+    </div>
+    <div class="setting-row">
+      <div class="sr-icon">⚠️</div>
+      <div class="sr-text">
+        <div class="sr-label">緊急アラート</div>
+        <div class="sr-sub">水不足・病気のサイン</div>
+      </div>
+      <label class="tog"><input type="checkbox" checked><div class="tog-track"></div></label>
+    </div>
+    <div class="setting-row">
+      <div class="sr-icon">💬</div>
+      <div class="sr-text">
+        <div class="sr-label">コミュニティ通知</div>
+        <div class="sr-sub">返信・おめでとうが届いたとき</div>
+      </div>
+      <label class="tog"><input type="checkbox" checked><div class="tog-track"></div></label>
+    </div>
+    <div class="setting-row">
+      <div class="sr-icon">⏰</div>
+      <div class="sr-text">
+        <div class="sr-label">通知時間</div>
+      </div>
+      <span class="sr-val">8:00 AM</span>
+      <span class="sr-chev">›</span>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="sg-label">わたしの環境</div>
+    <div class="setting-row">
+      <div class="sr-icon">📍</div>
+      <div class="sr-text">
+        <div class="sr-label">地域</div>
+      </div>
+      <span class="sr-val">京都市</span>
+      <span class="sr-chev">›</span>
+    </div>
+    <div class="setting-row">
+      <div class="sr-icon">🪴</div>
+      <div class="sr-text">
+        <div class="sr-label">育てる場所</div>
+      </div>
+      <span class="sr-val">ベランダ・鉢</span>
+      <span class="sr-chev">›</span>
+    </div>
+    <div class="setting-row">
+      <div class="sr-icon">☀️</div>
+      <div class="sr-text">
+        <div class="sr-label">日当たり</div>
+      </div>
+      <span class="sr-val">4〜6時間</span>
+      <span class="sr-chev">›</span>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="sg-label">アプリ設定</div>
+    <div class="setting-row">
+      <div class="sr-icon">🎤</div>
+      <div class="sr-text">
+        <div class="sr-label">音声入力</div>
+        <div class="sr-sub">話しかけて記録・相談できる</div>
+      </div>
+      <label class="tog"><input type="checkbox"><div class="tog-track"></div></label>
+    </div>
+    <div class="setting-row">
+      <div class="sr-icon">♿</div>
+      <div class="sr-text">
+        <div class="sr-label">大きい文字モード</div>
+        <div class="sr-sub">高齢の方・読みやすさ重視に</div>
+      </div>
+      <label class="tog"><input type="checkbox"><div class="tog-track"></div></label>
+    </div>
+    <div class="setting-row">
+      <div class="sr-icon">💾</div>
+      <div class="sr-text">
+        <div class="sr-label">データのバックアップ</div>
+      </div>
+      <label class="tog"><input type="checkbox"><div class="tog-track"></div></label>
+    </div>
+  </div>
+  <div class="sp"></div>
+</div>
+
+</div><!-- /pages -->
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nb active" onclick="goTo('pg-home')" id="nb-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>ホーム</span>
+  </button>
+  <button class="nb" onclick="goTo('pg-community')" id="nb-community">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>コミュニティ</span>
+  </button>
+  <button class="nb" onclick="goTo('pg-map')" id="nb-map">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+    <span>マップ</span>
+  </button>
+  <button class="nb" onclick="goTo('pg-record')" id="nb-record">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+    <span>記録</span>
+  </button>
+  <button class="nb" onclick="goTo('pg-badges')" id="nb-badges">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+    <span>バッジ</span>
+  </button>
+</nav>
+</div>
+
+<script>
+// Pages
+const pages=['pg-home','pg-community','pg-map','pg-record','pg-badges','pg-settings'];
+const navs =['nb-home','nb-community','nb-map','nb-record','nb-badges',null];
+
+function goTo(id){
+  pages.forEach((p,i)=>{
+    const pg=document.getElementById(p);
+    const nb=navs[i]?document.getElementById(navs[i]):null;
+    if(p===id){pg.classList.add('active');if(nb)nb.classList.add('active');}
+    else{pg.classList.remove('active');if(nb)nb.classList.remove('active');}
+  });
+}
+
+// Tasks
+function toggleTask(el){
+  el.classList.toggle('done');
+  el.querySelector('.task-chk').textContent=el.classList.contains('done')?'✓':'';
+}
+
+// Community tabs
+function comTab(el){
+  document.querySelectorAll('.com-tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Record tabs
+function recTab(el){
+  document.querySelectorAll('.rec-tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// New post
+function newPost(){
+  const fab=document.querySelector('.fab');
+  fab.style.transform='scale(.88)';
+  setTimeout(()=>fab.style.transform='',200);
+}
+
+// Chart
+const chartH=[12,18,24,28,34,38,42];
+const chartD=['12','13','14','15','16','17','18'];
+function buildChart(){
+  const bars=document.getElementById('chartBars');
+  const days=document.getElementById('chartDays');
+  const max=Math.max(...chartH);
+  bars.innerHTML='';days.innerHTML='';
+  chartH.forEach((v,i)=>{
+    const w=document.createElement('div');
+    w.className='bar-wrap';
+    const b=document.createElement('div');
+    b.className='bar '+(i===chartH.length-1?'fill':'past');
+    b.style.height='0';
+    b.style.transition=`height .7s cubic-bezier(.34,1.3,.64,1) ${i*.07}s`;
+    w.appendChild(b);bars.appendChild(w);
+    const d=document.createElement('div');
+    d.className='bar-lbl';d.style.flex='1';d.style.textAlign='center';
+    d.textContent='5/'+chartD[i];
+    days.appendChild(d);
+    setTimeout(()=>{b.style.height=(v/max*65)+'px';},300);
+  });
+}
+buildChart();
+</script>
+</body>
+</html>
